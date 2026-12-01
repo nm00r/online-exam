@@ -1,0 +1,85 @@
+<div class="flex flex-col gap-6">
+  <div class="bg-primary text-white h-[76px] px-6 flex items-center justify-between gap-4 rounded-[2px]">
+    <div class="flex items-center gap-3">
+      <lucide-icon [img]="GraduationCap" [size]="28" [strokeWidth]="1.75"></lucide-icon>
+      <h1 class="font-sans text-[26px] font-semibold leading-none">Diplomas</h1>
+    </div>
+
+    <form (submit)="onSearchSubmit($event)" class="hidden sm:flex items-center bg-white/15 border border-white/30 rounded-[2px] px-3 h-10 w-64">
+      <lucide-icon [img]="Search" [size]="15" class="text-white/80 mr-2 flex-shrink-0"></lucide-icon>
+      <input
+        type="text"
+        [value]="searchQuery()"
+        (input)="onSearchInput($event)"
+        placeholder="Search diplomas..."
+        aria-label="Search diplomas"
+        class="bg-transparent text-xs font-mono text-white placeholder-white/75 outline-none flex-1 min-w-0"
+      />
+      @if (searchQuery()) {
+        <button type="button" (click)="clearSearch()" aria-label="Clear search" class="text-white/80 hover:text-white ml-1 cursor-pointer">
+          <lucide-icon [img]="X" [size]="14"></lucide-icon>
+        </button>
+      }
+    </form>
+  </div>
+
+  <app-alert [message]="error() ?? ''"></app-alert>
+
+  @if (loading() && diplomas().length === 0) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      @for (skeleton of [1, 2, 3, 4, 5, 6]; track skeleton) {
+        <div class="h-[278px] bg-[#EFF6FF] animate-pulse rounded-[2px]"></div>
+      }
+    </div>
+  } @else if (diplomas().length === 0) {
+    <div class="bg-[#F5F9FF] border border-border p-12 text-center font-mono text-sm text-subtext rounded-[2px]">
+      No diplomas found.
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+      @for (diploma of diplomas(); track diploma.id) {
+        <div
+          (click)="openDiploma(diploma.id)"
+          class="relative h-[278px] overflow-hidden rounded-[2px] cursor-pointer group bg-[#DBEAFE]"
+        >
+          @if (diploma.image) {
+            <img
+              [src]="diploma.image"
+              [alt]="diploma.title"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          } @else {
+            <div class="w-full h-full bg-gradient-to-br from-[#155DFC] to-[#0B2E7A]"></div>
+          }
+
+          <div
+            class="absolute inset-x-3 bottom-3 bg-[#155DFC]/75 backdrop-blur-[12px] text-white p-4 flex flex-col gap-1 max-h-[calc(100%-24px)] overflow-hidden group-hover:overflow-y-auto transition-all duration-300 rounded-[1px]"
+          >
+            <h2 class="font-sans font-semibold text-[18px] leading-snug">
+              {{ diploma.title }}
+            </h2>
+            <p class="font-mono text-[12px] leading-relaxed text-white/95 line-clamp-2 group-hover:line-clamp-none">
+              {{ diploma.description }}
+            </p>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="flex justify-center pt-2 pb-4">
+      @if (hasMore()) {
+        <button
+          type="button"
+          (click)="loadMore()"
+          [disabled]="loading()"
+          class="flex flex-col items-center gap-1 text-xs font-mono text-subtext hover:text-primary transition-colors cursor-pointer disabled:opacity-50"
+        >
+          <span>{{ loading() ? 'Loading...' : 'Scroll to view more' }}</span>
+          <lucide-icon [img]="ChevronDown" [size]="16"></lucide-icon>
+        </button>
+      } @else {
+        <span class="text-xs font-mono text-subtext">End of list</span>
+      }
+    </div>
+  }
+</div>

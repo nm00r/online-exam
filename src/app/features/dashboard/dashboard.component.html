@@ -1,0 +1,324 @@
+<div class="flex flex-col gap-6">
+  <div class="bg-primary text-white h-[76px] px-6 flex items-center gap-3 rounded-[2px]">
+    <lucide-icon [img]="Settings" [size]="26" [strokeWidth]="1.75"></lucide-icon>
+    <h1 class="font-sans text-[24px] font-semibold leading-none">Admin Dashboard</h1>
+  </div>
+
+  <div class="flex flex-wrap gap-2 border-b border-border pb-3 font-mono text-sm">
+    <button
+      type="button"
+      (click)="switchTab('diplomas')"
+      class="px-4 py-2 rounded-[2px] flex items-center gap-2 cursor-pointer transition-colors"
+      [ngClass]="activeTab() === 'diplomas' ? 'bg-primary text-white' : 'bg-[#F5F9FF] text-heading hover:bg-[#EFF6FF]'"
+    >
+      <lucide-icon [img]="GraduationCap" [size]="16"></lucide-icon>
+      <span>Diplomas</span>
+    </button>
+
+    <button
+      type="button"
+      (click)="switchTab('exams')"
+      class="px-4 py-2 rounded-[2px] flex items-center gap-2 cursor-pointer transition-colors"
+      [ngClass]="activeTab() === 'exams' ? 'bg-primary text-white' : 'bg-[#F5F9FF] text-heading hover:bg-[#EFF6FF]'"
+    >
+      <lucide-icon [img]="BookOpenCheck" [size]="16"></lucide-icon>
+      <span>Exams</span>
+    </button>
+
+    <button
+      type="button"
+      (click)="switchTab('questions')"
+      class="px-4 py-2 rounded-[2px] flex items-center gap-2 cursor-pointer transition-colors"
+      [ngClass]="activeTab() === 'questions' ? 'bg-primary text-white' : 'bg-[#F5F9FF] text-heading hover:bg-[#EFF6FF]'"
+    >
+      <lucide-icon [img]="HelpCircle" [size]="16"></lucide-icon>
+      <span>Questions</span>
+    </button>
+  </div>
+
+  <app-alert [message]="diplomasError() || examsError() || ''"></app-alert>
+
+  @if (activeTab() === 'diplomas') {
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <form
+        [formGroup]="diplomaForm"
+        (ngSubmit)="saveDiploma()"
+        class="lg:col-span-5 bg-white border border-border p-5 rounded-[2px] flex flex-col gap-4 h-fit"
+      >
+        <h2 class="text-primary font-semibold text-base font-mono">
+          {{ editingDiplomaId() ? 'Edit Diploma' : 'Create Diploma' }}
+        </h2>
+
+        <div>
+          <label for="diploma-title" class="field-label">Title</label>
+          <input id="diploma-title" type="text" formControlName="title" placeholder="Frontend Development" class="input-field" />
+        </div>
+
+        <div>
+          <label for="diploma-desc" class="field-label">Description</label>
+          <textarea
+            id="diploma-desc"
+            formControlName="description"
+            rows="3"
+            placeholder="Learn modern frontend technologies"
+            class="w-full border border-border rounded-[2px] p-2.5 text-sm font-mono text-heading outline-none focus:border-primary"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="diploma-img" class="field-label">Image URL</label>
+          <input id="diploma-img" type="text" formControlName="image" placeholder="https://..." class="input-field" />
+        </div>
+
+        <div class="flex gap-3">
+          <button type="submit" [disabled]="diplomaForm.invalid || diplomasSaving()" class="btn-primary disabled:opacity-60">
+            <lucide-icon [img]="Plus" [size]="16"></lucide-icon>
+            <span>{{ editingDiplomaId() ? 'Update' : 'Create' }}</span>
+          </button>
+          @if (editingDiplomaId()) {
+            <button type="button" (click)="resetDiplomaForm()" class="btn-secondary">Cancel</button>
+          }
+        </div>
+      </form>
+
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        @for (diploma of diplomas(); track diploma.id) {
+          <div class="bg-[#F5F9FF] border border-border/70 p-4 rounded-[2px] flex items-center justify-between gap-4">
+            <div class="min-w-0 flex-1">
+              <h3 class="text-primary font-semibold text-sm font-mono truncate">{{ diploma.title }}</h3>
+              <p class="text-xs font-mono text-subtext line-clamp-2 mt-1">{{ diploma.description }}</p>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                (click)="editDiploma(diploma)"
+                [disabled]="diploma.immutable"
+                class="p-2 border border-border bg-white text-heading hover:text-primary rounded-[2px] cursor-pointer disabled:opacity-40"
+                title="Edit diploma"
+              >
+                <lucide-icon [img]="Pencil" [size]="14"></lucide-icon>
+              </button>
+              <button
+                type="button"
+                (click)="deleteDiploma(diploma.id)"
+                [disabled]="diploma.immutable"
+                class="p-2 border border-border bg-white text-error hover:bg-red-50 rounded-[2px] cursor-pointer disabled:opacity-40"
+                title="Delete diploma"
+              >
+                <lucide-icon [img]="Trash2" [size]="14"></lucide-icon>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (activeTab() === 'exams') {
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <form
+        [formGroup]="examForm"
+        (ngSubmit)="saveExam()"
+        class="lg:col-span-5 bg-white border border-border p-5 rounded-[2px] flex flex-col gap-4 h-fit"
+      >
+        <h2 class="text-primary font-semibold text-base font-mono">
+          {{ editingExamId() ? 'Edit Exam' : 'Create Exam' }}
+        </h2>
+
+        <div>
+          <label for="exam-diploma" class="field-label">Diploma</label>
+          <select id="exam-diploma" formControlName="diplomaId" class="input-field">
+            <option value="">Select diploma</option>
+            @for (d of diplomas(); track d.id) {
+              <option [value]="d.id">{{ d.title }}</option>
+            }
+          </select>
+        </div>
+
+        <div>
+          <label for="exam-title" class="field-label">Title</label>
+          <input id="exam-title" type="text" formControlName="title" placeholder="React Fundamentals" class="input-field" />
+        </div>
+
+        <div>
+          <label for="exam-desc" class="field-label">Description</label>
+          <textarea
+            id="exam-desc"
+            formControlName="description"
+            rows="3"
+            placeholder="Learn React basics"
+            class="w-full border border-border rounded-[2px] p-2.5 text-sm font-mono text-heading outline-none focus:border-primary"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="exam-duration" class="field-label">Duration (min)</label>
+            <input id="exam-duration" type="number" formControlName="duration" min="1" class="input-field" />
+          </div>
+          <div>
+            <label for="exam-img" class="field-label">Image URL</label>
+            <input id="exam-img" type="text" formControlName="image" placeholder="https://..." class="input-field" />
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <button type="submit" [disabled]="examForm.invalid || examsSaving()" class="btn-primary disabled:opacity-60">
+            <lucide-icon [img]="Plus" [size]="16"></lucide-icon>
+            <span>{{ editingExamId() ? 'Update' : 'Create' }}</span>
+          </button>
+          @if (editingExamId()) {
+            <button type="button" (click)="resetExamForm()" class="btn-secondary">Cancel</button>
+          }
+        </div>
+      </form>
+
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        @for (exam of exams(); track exam.id) {
+          <div class="bg-[#F5F9FF] border border-border/70 p-4 rounded-[2px] flex items-center justify-between gap-4">
+            <div class="min-w-0 flex-1">
+              <h3 class="text-primary font-semibold text-sm font-mono truncate">{{ exam.title }}</h3>
+              <p class="text-xs font-mono text-subtext mt-1">
+                {{ exam.diploma?.title || 'Diploma' }} · {{ exam.questionsCount }} Questions · {{ exam.duration }} min
+              </p>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                (click)="editExam(exam)"
+                [disabled]="exam.immutable"
+                class="p-2 border border-border bg-white text-heading hover:text-primary rounded-[2px] cursor-pointer disabled:opacity-40"
+                title="Edit exam"
+              >
+                <lucide-icon [img]="Pencil" [size]="14"></lucide-icon>
+              </button>
+              <button
+                type="button"
+                (click)="deleteExam(exam.id)"
+                [disabled]="exam.immutable"
+                class="p-2 border border-border bg-white text-error hover:bg-red-50 rounded-[2px] cursor-pointer disabled:opacity-40"
+                title="Delete exam"
+              >
+                <lucide-icon [img]="Trash2" [size]="14"></lucide-icon>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (activeTab() === 'questions') {
+    <div class="flex flex-col gap-5">
+      <div class="bg-white border border-border p-4 rounded-[2px] max-w-md">
+        <label for="question-exam-select" class="field-label">Select Exam</label>
+        <select
+          id="question-exam-select"
+          [value]="selectedExamId()"
+          (change)="onExamChange($event)"
+          class="input-field"
+        >
+          <option value="">Choose an exam...</option>
+          @for (exam of exams(); track exam.id) {
+            <option [value]="exam.id">{{ exam.title }}</option>
+          }
+        </select>
+      </div>
+
+      @if (selectedExamId()) {
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 bg-white border border-border p-5 rounded-[2px] flex flex-col gap-4 h-fit">
+            <h2 class="text-primary font-semibold text-base font-mono">
+              {{ editingQuestionId() ? 'Edit Question' : 'Add Question' }}
+            </h2>
+
+            <div>
+              <label for="q-text" class="field-label">Question Text</label>
+              <input
+                id="q-text"
+                type="text"
+                [value]="questionText()"
+                (input)="onQuestionTextInput($event)"
+                placeholder="What is React?"
+                class="input-field"
+              />
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+              <span class="field-label mb-0">Answers (select 1 correct)</span>
+
+              @for (ans of answerTexts(); track $index) {
+                <div class="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="correctAnswer"
+                    [checked]="correctAnswerIndex() === $index"
+                    (change)="correctAnswerIndex.set($index)"
+                    class="accent-primary w-4 h-4 cursor-pointer flex-shrink-0"
+                  />
+                  <input
+                    type="text"
+                    [value]="ans"
+                    (input)="onAnswerInput($index, $event)"
+                    [placeholder]="'Option ' + ($index + 1)"
+                    class="input-field flex-1"
+                  />
+                </div>
+              }
+            </div>
+
+            @if (questionFormError()) {
+              <p class="field-error">{{ questionFormError() }}</p>
+            }
+
+            <div class="flex gap-3">
+              <button type="button" (click)="saveQuestion()" [disabled]="examsSaving()" class="btn-primary disabled:opacity-60">
+                <lucide-icon [img]="Plus" [size]="16"></lucide-icon>
+                <span>{{ editingQuestionId() ? 'Update' : 'Add Question' }}</span>
+              </button>
+              @if (editingQuestionId()) {
+                <button type="button" (click)="resetQuestionForm()" class="btn-secondary">Cancel</button>
+              }
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-col gap-3">
+            @for (q of questions(); track q.id) {
+              <div class="bg-[#F5F9FF] border border-border/70 p-4 rounded-[2px] flex items-start justify-between gap-4">
+                <div class="min-w-0 flex-1">
+                  <h3 class="text-primary font-semibold text-sm font-mono">{{ q.text }}</h3>
+                  <ul class="mt-2 flex flex-col gap-1 text-xs font-mono">
+                    @for (ans of q.answers; track ans.id) {
+                      <li [class]="ans.isCorrect ? 'text-[#10B981] font-semibold' : 'text-subtext'">
+                        {{ ans.isCorrect ? '✓' : '•' }} {{ ans.text }}
+                      </li>
+                    }
+                  </ul>
+                </div>
+
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <button
+                    type="button"
+                    (click)="editQuestion(q)"
+                    [disabled]="q.immutable"
+                    class="p-2 border border-border bg-white text-heading hover:text-primary rounded-[2px] cursor-pointer disabled:opacity-40"
+                  >
+                    <lucide-icon [img]="Pencil" [size]="14"></lucide-icon>
+                  </button>
+                  <button
+                    type="button"
+                    (click)="deleteQuestion(q.id)"
+                    [disabled]="q.immutable"
+                    class="p-2 border border-border bg-white text-error hover:bg-red-50 rounded-[2px] cursor-pointer disabled:opacity-40"
+                  >
+                    <lucide-icon [img]="Trash2" [size]="14"></lucide-icon>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

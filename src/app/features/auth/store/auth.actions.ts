@@ -3,11 +3,13 @@ import {
   AuthResponse,
   ConfirmEmailVerificationPayload,
   LoginPayload,
+  User,
 } from '../../../core/models/auth.model';
 
 export const AuthActions = createActionGroup({
   source: 'Auth',
   events: {
+    'Restore Session': props<{ user: User | null; token: string }>(),
     Login: props<{ payload: LoginPayload }>(),
     'Login Success': props<{ response: AuthResponse }>(),
     'Login Failure': props<{ error: string }>(),

@@ -31,6 +31,12 @@ export const authFeature = createFeature({
   reducer: createReducer(
     initialState,
 
+    on(AuthActions.restoreSession, (state, { user, token }) => ({
+      ...state,
+      user,
+      token,
+    })),
+
     on(AuthActions.clearError, (state) => ({
       ...state,
       error: null,
