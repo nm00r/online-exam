@@ -1,0 +1,136 @@
+<div class="flex flex-col gap-6">
+  <div class="flex items-stretch gap-3">
+    <a
+      routerLink="/diplomas"
+      aria-label="Back to diplomas"
+      class="w-12 bg-white border border-primary text-primary hover:bg-[#EFF6FF] transition-colors flex items-center justify-center rounded-[2px] flex-shrink-0"
+    >
+      <lucide-icon [img]="ChevronLeft" [size]="20" [strokeWidth]="2"></lucide-icon>
+    </a>
+
+    <div class="flex-1 bg-primary text-white h-[76px] px-6 flex items-center justify-between gap-4 rounded-[2px]">
+      <div class="flex items-center gap-3 min-w-0">
+        <lucide-icon [img]="BookOpenCheck" [size]="26" [strokeWidth]="1.75" class="flex-shrink-0"></lucide-icon>
+        <h1 class="font-sans text-[22px] sm:text-[26px] font-semibold leading-none truncate">
+          {{ headerTitle() }}
+        </h1>
+      </div>
+
+      <form (submit)="onSearchSubmit($event)" class="hidden sm:flex items-center bg-white/15 border border-white/30 rounded-[2px] px-3 h-10 w-60">
+        <lucide-icon [img]="Search" [size]="15" class="text-white/80 mr-2 flex-shrink-0"></lucide-icon>
+        <input
+          type="text"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="Search exams..."
+          aria-label="Search exams"
+          class="bg-transparent text-xs font-mono text-white placeholder-white/75 outline-none flex-1 min-w-0"
+        />
+        @if (searchQuery()) {
+          <button type="button" (click)="clearSearch()" aria-label="Clear search" class="text-white/80 hover:text-white ml-1 cursor-pointer">
+            <lucide-icon [img]="X" [size]="14"></lucide-icon>
+          </button>
+        }
+      </form>
+    </div>
+  </div>
+
+  <app-alert [message]="error() ?? ''"></app-alert>
+
+  @if (loading() && exams().length === 0) {
+    <div class="flex flex-col gap-4">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="h-28 bg-[#F5F9FF] animate-pulse rounded-[2px]"></div>
+      }
+    </div>
+  } @else if (exams().length === 0) {
+    <div class="bg-[#F5F9FF] border border-border p-12 text-center font-mono text-sm text-subtext rounded-[2px]">
+      No exams found for this diploma.
+    </div>
+  } @else {
+    <div class="flex flex-col gap-4">
+      @for (exam of exams(); track exam.id) {
+        <div
+          class="bg-[#F5F9FF] border border-transparent hover:border-dashed hover:border-primary/60 p-5 flex flex-col sm:flex-row sm:items-center gap-5 transition-colors group rounded-[2px]"
+        >
+          <div class="w-20 h-20 bg-white border border-primary/20 flex items-center justify-center p-2 flex-shrink-0 overflow-hidden rounded-[2px]">
+            @if (exam.image) {
+              <img [src]="exam.image" [alt]="exam.title" class="w-full h-full object-contain" />
+            } @else {
+              <lucide-icon [img]="BookOpenCheck" [size]="30" class="text-primary"></lucide-icon>
+            }
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h2 class="text-primary font-semibold text-lg font-mono">
+                {{ exam.title }}
+              </h2>
+
+              <div class="flex items-center gap-4 text-xs font-mono text-heading">
+                <span class="flex items-center gap-1.5">
+                  <lucide-icon [img]="HelpCircle" [size]="14" class="text-subtext"></lucide-icon>
+                  {{ exam.questionsCount }} Questions
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <lucide-icon [img]="Clock" [size]="14" class="text-subtext"></lucide-icon>
+                  {{ exam.duration }} minutes
+                </span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <p class="text-muted text-xs font-mono leading-relaxed flex-1">
+                @if (exam.description.length > 200 && !isExpanded(exam.id)) {
+                  {{ exam.description | slice:0:200 }}...
+                  <button
+                    type="button"
+                    (click)="toggleExpand(exam.id)"
+                    class="text-heading font-semibold hover:text-primary ml-1 cursor-pointer"
+                  >
+                    See More
+                  </button>
+                } @else {
+                  {{ exam.description }}
+                  @if (exam.description.length > 200) {
+                    <button
+                      type="button"
+                      (click)="toggleExpand(exam.id)"
+                      class="text-heading font-semibold hover:text-primary ml-1 cursor-pointer"
+                    >
+                      See Less
+                    </button>
+                  }
+                }
+              </p>
+
+              <button
+                type="button"
+                (click)="startExam(exam.id)"
+                class="bg-primary hover:bg-primary-dark text-white px-5 py-2.5 text-xs font-mono font-medium rounded-[2px] flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
+              >
+                <span>START</span>
+                <lucide-icon [img]="ArrowRight" [size]="14"></lucide-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="flex justify-center pt-2 pb-4">
+      @if (hasMore()) {
+        <button
+          type="button"
+          (click)="loadMore()"
+          [disabled]="loading()"
+          class="text-xs font-mono text-primary hover:underline cursor-pointer disabled:opacity-50"
+        >
+          {{ loading() ? 'Loading...' : 'Load more exams' }}
+        </button>
+      } @else {
+        <span class="text-xs font-mono text-subtext">End of list</span>
+      }
+    </div>
+  }
+</div>

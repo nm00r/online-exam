@@ -8,13 +8,21 @@ import { routes } from './app.routes';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { authFeature } from './features/auth/store/auth.reducer';
 import * as authEffects from './features/auth/store/auth.effects';
+import { diplomasFeature } from './features/diplomas/store/diplomas.reducer';
+import * as diplomasEffects from './features/diplomas/store/diplomas.effects';
+import { examsFeature } from './features/exams/store/exams.reducer';
+import * as examsEffects from './features/exams/store/exams.effects';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
     provideClientHydration(),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
-    provideStore({ [authFeature.name]: authFeature.reducer }),
-    provideEffects(authEffects),
+    provideStore({
+      [authFeature.name]: authFeature.reducer,
+      [diplomasFeature.name]: diplomasFeature.reducer,
+      [examsFeature.name]: examsFeature.reducer,
+    }),
+    provideEffects(authEffects, diplomasEffects, examsEffects),
   ],
 };

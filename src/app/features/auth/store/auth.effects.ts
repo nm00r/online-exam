@@ -1,19 +1,21 @@
 import { inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { catchError, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
+import { AuthResponse } from '../../../core/models/auth.model';
 import { AuthService } from '../../../core/services/auth.service';
+import { extractErrorMessage } from '../../../core/utils/http.utils';
 import { AuthActions } from './auth.actions';
 import { authFeature } from './auth.reducer';
 
-function extractErrorMessage(err: unknown, fallback = 'Something went wrong'): string {
-  if (err instanceof HttpErrorResponse) {
-    return err.error?.message || err.error?.error || fallback;
-  }
-  return fallback;
+function unwrapAuthResponse(response: any): AuthResponse {
+  const data = response?.payload ?? response;
+  return {
+    user: data?.user ?? null,
+    token: data?.token ?? '',
+  };
 }
 
 export const loginEffect = createEffect(
@@ -26,9 +28,13 @@ export const loginEffect = createEffect(
       ofType(AuthActions.login),
       switchMap(({ payload }) =>
         authService.login(payload).pipe(
+          map((raw) => unwrapAuthResponse(raw)),
           tap((response) => {
-            if (isPlatformBrowser(platformId)) {
+            if (isPlatformBrowser(platformId) && response.token) {
               localStorage.setItem('token', response.token);
+              if (response.user) {
+                localStorage.setItem('user', JSON.stringify(response.user));
+              }
             }
           }),
           map((response) => AuthActions.loginSuccess({ response })),
@@ -39,6 +45,34 @@ export const loginEffect = createEffect(
       )
     ),
   { functional: true }
+);
+
+export const loginSuccessEffect = createEffect(
+  (actions$ = inject(Actions), router = inject(Router)) =>
+    actions$.pipe(
+      ofType(AuthActions.loginSuccess),
+      tap(() => router.navigate(['/diplomas']))
+    ),
+  { functional: true, dispatch: false }
+);
+
+export const logoutEffect = createEffect(
+  (
+    actions$ = inject(Actions),
+    router = inject(Router),
+    platformId = inject(PLATFORM_ID)
+  ) =>
+    actions$.pipe(
+      ofType(AuthActions.logout),
+      tap(() => {
+        if (isPlatformBrowser(platformId)) {
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+        }
+        router.navigate(['/auth/login']);
+      })
+    ),
+  { functional: true, dispatch: false }
 );
 
 export const sendVerificationEffect = createEffect(
@@ -122,9 +156,13 @@ export const registerEffect = createEffect(
             confirmPassword,
           })
           .pipe(
+            map((raw) => unwrapAuthResponse(raw)),
             tap((response) => {
-              if (isPlatformBrowser(platformId)) {
+              if (isPlatformBrowser(platformId) && response.token) {
                 localStorage.setItem('token', response.token);
+                if (response.user) {
+                  localStorage.setItem('user', JSON.stringify(response.user));
+                }
               }
             }),
             map((response) => AuthActions.registerSuccess({ response })),
@@ -141,7 +179,7 @@ export const registerSuccessEffect = createEffect(
   (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
       ofType(AuthActions.registerSuccess),
-      tap(() => router.navigate(['/auth/login']))
+      tap(() => router.navigate(['/diplomas']))
     ),
   { functional: true, dispatch: false }
 );
@@ -186,8 +224,8 @@ export const resetPasswordEffect = createEffect(
   (actions$ = inject(Actions), authService = inject(AuthService)) =>
     actions$.pipe(
       ofType(AuthActions.resetPassword),
-      switchMap((payload) =>
-        authService.resetPassword(payload).pipe(
+      switchMap(({ token, newPassword, confirmPassword }) =>
+        authService.resetPassword({ token, newPassword, confirmPassword }).pipe(
           map(() => AuthActions.resetPasswordSuccess()),
           catchError((err) =>
             of(AuthActions.resetPasswordFailure({ error: extractErrorMessage(err) }))

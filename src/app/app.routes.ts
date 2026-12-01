@@ -1,5 +1,8 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/guards/admin.guard';
+import { authGuard } from './core/guards/auth.guard';
 import { AuthLayoutComponent } from './shared/components/auth-layout/auth-layout.component';
+import { MainLayoutComponent } from './shared/components/main-layout/main-layout.component';
 
 export const routes: Routes = [
   {
@@ -73,6 +76,59 @@ export const routes: Routes = [
       { path: '', redirectTo: 'login', pathMatch: 'full' },
     ],
   },
-  { path: '', redirectTo: '/auth/login', pathMatch: 'full' },
-  { path: '**', redirectTo: '/auth/login' },
+  {
+    path: '',
+    component: MainLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: 'diplomas',
+        loadComponent: () =>
+          import('./features/diplomas/pages/diplomas-list/diplomas-list.component').then(
+            m => m.DiplomasListComponent
+          ),
+      },
+      {
+        path: 'diplomas/:diplomaId/exams',
+        loadComponent: () =>
+          import('./features/exams/pages/exams-list/exams-list.component').then(
+            m => m.ExamsListComponent
+          ),
+      },
+      {
+        path: 'exams',
+        loadComponent: () =>
+          import('./features/exams/pages/exams-list/exams-list.component').then(
+            m => m.ExamsListComponent
+          ),
+      },
+      {
+        path: 'exams/:examId',
+        loadComponent: () =>
+          import('./features/exams/pages/exam-quiz/exam-quiz.component').then(
+            m => m.ExamQuizComponent
+          ),
+      },
+      {
+        path: 'submissions/:submissionId',
+        loadComponent: () =>
+          import('./features/exams/pages/exam-quiz/exam-quiz.component').then(
+            m => m.ExamQuizComponent
+          ),
+      },
+      {
+        path: 'account',
+        loadComponent: () =>
+          import('./features/account/account.component').then(m => m.AccountComponent),
+      },
+      {
+        path: 'dashboard',
+        canActivate: [adminGuard],
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
+      },
+      { path: '', redirectTo: 'diplomas', pathMatch: 'full' },
+    ],
+  },
+  { path: '**', redirectTo: '/diplomas' },
 ];

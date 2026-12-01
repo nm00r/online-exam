@@ -1,10 +1,4 @@
-<div
-  class="flex items-center mb-8"
-  role="progressbar"
-  [attr.aria-valuenow]="current + 1"
-  [attr.aria-valuemin]="1"
-  [attr.aria-valuemax]="total"
->
+<div class="flex items-center mb-8">
   @for (step of steps; track step; let i = $index; let last = $last) {
     <div class="relative flex items-center justify-center flex-shrink-0">
       @if (i === current) {

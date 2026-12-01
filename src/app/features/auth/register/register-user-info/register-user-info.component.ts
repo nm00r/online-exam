@@ -33,6 +33,7 @@ export class RegisterUserInfoComponent implements OnInit {
   readonly ChevronsUpDown = ChevronsUpDown;
   readonly draft = this.store.selectSignal(authFeature.selectRegisterDraft);
   readonly submitted = signal(false);
+  readonly phoneError = signal('');
 
   readonly countries = allCountries;
   readonly selectedCountry = signal<CountryData>(EGYPT_DEFAULT);
@@ -103,11 +104,24 @@ export class RegisterUserInfoComponent implements OnInit {
 
   onNext(): void {
     this.submitted.set(true);
+    this.phoneError.set('');
     if (this.form.invalid) return;
 
     const raw = this.form.getRawValue();
-    const trimmedPhone = raw.phone.trim();
-    const formattedPhone = trimmedPhone ? `+${this.selectedCountry().dialCode}${trimmedPhone}` : '';
+    const cleaned = raw.phone.replace(/\s+/g, '').trim();
+    let formattedPhone = '';
+
+    if (cleaned) {
+      if (this.selectedCountry().iso2 === 'eg') {
+        formattedPhone = cleaned.startsWith('0') ? cleaned : `0${cleaned}`;
+        if (!/^01[0125][0-9]{8}$/.test(formattedPhone)) {
+          this.phoneError.set('Please enter a valid Egyptian mobile number (e.g. 01551234567)');
+          return;
+        }
+      } else {
+        formattedPhone = `+${this.selectedCountry().dialCode}${cleaned}`;
+      }
+    }
 
     this.store.dispatch(
       AuthActions.saveUserInfo({

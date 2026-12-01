@@ -1,0 +1,118 @@
+<div class="flex flex-col gap-6">
+  <div class="bg-primary text-white h-[76px] px-6 flex items-center gap-3 rounded-[2px]">
+    <lucide-icon [img]="UserIcon" [size]="26" [strokeWidth]="1.75"></lucide-icon>
+    <h1 class="font-sans text-[24px] font-semibold leading-none">Account Settings</h1>
+  </div>
+
+  @if (user(); as currentUser) {
+    <section class="bg-white border border-border/70 p-6 rounded-[2px]">
+      <h2 class="text-primary font-semibold text-lg font-mono mb-4">Profile Information</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-mono text-sm">
+        <div class="bg-[#F5F9FF] p-4 rounded-[2px]">
+          <p class="text-xs text-subtext mb-1">Full Name</p>
+          <p class="text-heading font-medium">{{ currentUser.firstName }} {{ currentUser.lastName }}</p>
+        </div>
+
+        <div class="bg-[#F5F9FF] p-4 rounded-[2px]">
+          <p class="text-xs text-subtext mb-1">Username</p>
+          <p class="text-heading font-medium">{{ currentUser.username }}</p>
+        </div>
+
+        <div class="bg-[#F5F9FF] p-4 rounded-[2px]">
+          <p class="text-xs text-subtext mb-1">Email</p>
+          <p class="text-heading font-medium truncate">{{ currentUser.email }}</p>
+        </div>
+
+        <div class="bg-[#F5F9FF] p-4 rounded-[2px]">
+          <p class="text-xs text-subtext mb-1">Phone</p>
+          <p class="text-heading font-medium">{{ currentUser.phone || '—' }}</p>
+        </div>
+
+        <div class="bg-[#F5F9FF] p-4 rounded-[2px]">
+          <p class="text-xs text-subtext mb-1">Role</p>
+          <p class="text-primary font-semibold">{{ currentUser.role }}</p>
+        </div>
+      </div>
+    </section>
+  }
+
+  <section class="bg-white border border-border/70 p-6 rounded-[2px]">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+      <h2 class="text-primary font-semibold text-lg font-mono">My Exam Submissions</h2>
+
+      <form (submit)="onSearchSubmit($event)" class="flex items-center border border-border rounded-[2px] px-3 h-9 w-64 bg-white">
+        <lucide-icon [img]="Search" [size]="14" class="text-subtext mr-2 flex-shrink-0"></lucide-icon>
+        <input
+          type="text"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="Search by exam title..."
+          class="text-xs font-mono text-heading outline-none flex-1 min-w-0"
+        />
+        @if (searchQuery()) {
+          <button type="button" (click)="clearSearch()" class="text-subtext hover:text-heading ml-1 cursor-pointer">
+            <lucide-icon [img]="X" [size]="14"></lucide-icon>
+          </button>
+        }
+      </form>
+    </div>
+
+    <app-alert [message]="error() ?? ''"></app-alert>
+
+    @if (loading() && submissions().length === 0) {
+      <div class="flex flex-col gap-3">
+        @for (s of [1, 2, 3]; track s) {
+          <div class="h-16 bg-[#F5F9FF] animate-pulse rounded-[2px]"></div>
+        }
+      </div>
+    } @else if (submissions().length === 0) {
+      <div class="bg-[#F5F9FF] p-8 text-center text-xs font-mono text-subtext rounded-[2px]">
+        You haven't submitted any exams yet.
+      </div>
+    } @else {
+      <div class="flex flex-col gap-3">
+        @for (item of submissions(); track item.id) {
+          <button
+            type="button"
+            (click)="viewSubmission(item.id)"
+            class="w-full text-left bg-[#F5F9FF] hover:bg-[#EFF6FF] border border-transparent hover:border-primary/40 p-4 rounded-[2px] flex flex-wrap items-center justify-between gap-4 transition-colors cursor-pointer"
+          >
+            <div>
+              <h3 class="text-primary font-semibold text-sm font-mono mb-1">
+                {{ item.exam?.title || item.examTitle }}
+              </h3>
+              <p class="text-xs font-mono text-subtext flex items-center gap-3">
+                <span>Correct: {{ item.correctAnswers }} / {{ item.totalQuestions }}</span>
+                <span class="flex items-center gap-1">
+                  <lucide-icon [img]="Clock" [size]="12"></lucide-icon>
+                  {{ item.submittedAt | date:'mediumDate' }}
+                </span>
+              </p>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span class="px-3 py-1 bg-white border border-primary/30 text-primary text-xs font-mono font-semibold rounded-[2px]">
+                Score: {{ item.score }}%
+              </span>
+              <lucide-icon [img]="ChevronRight" [size]="16" class="text-primary"></lucide-icon>
+            </div>
+          </button>
+        }
+      </div>
+
+      @if (hasMore()) {
+        <div class="flex justify-center mt-4">
+          <button
+            type="button"
+            (click)="loadMore()"
+            [disabled]="loading()"
+            class="text-xs font-mono text-primary hover:underline cursor-pointer"
+          >
+            {{ loading() ? 'Loading...' : 'Load more submissions' }}
+          </button>
+        </div>
+      }
+    }
+  </section>
+</div>
