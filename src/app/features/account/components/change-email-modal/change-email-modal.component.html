@@ -1,0 +1,113 @@
+@if (open()) {
+  <div
+    class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+    (click)="close()"
+  >
+    <div
+      class="bg-white w-full max-w-[460px] p-8 rounded-[2px] shadow-xl relative"
+      (click)="$event.stopPropagation()"
+    >
+      <button
+        type="button"
+        (click)="close()"
+        aria-label="Close modal"
+        class="absolute top-4 right-4 text-subtext hover:text-heading cursor-pointer"
+      >
+        <lucide-icon [img]="X" [size]="18"></lucide-icon>
+      </button>
+
+      <app-stepper [total]="2" [current]="step()"></app-stepper>
+
+      <h2 class="font-sans text-[24px] font-bold text-heading mb-1">Change Email</h2>
+
+      @if (step() === 0) {
+        <p class="text-primary text-[16px] font-semibold font-mono mb-5">Enter your new email</p>
+
+        <form [formGroup]="emailForm" (ngSubmit)="onRequestCode()" novalidate class="flex flex-col gap-4">
+          <div>
+            <label for="newEmail" class="field-label">Email</label>
+            <input
+              id="newEmail"
+              type="email"
+              formControlName="newEmail"
+              placeholder="user@example.com"
+              autocomplete="email"
+              [class]="'input-field ' + (submitted() && newEmail.invalid ? 'error' : '')"
+            />
+            @if (submitted() && newEmail.errors?.['required']) {
+              <p class="field-error">Email is required</p>
+            } @else if (submitted() && newEmail.errors?.['email']) {
+              <p class="field-error">Enter a valid email address</p>
+            }
+          </div>
+
+          <app-alert [message]="error() ?? ''"></app-alert>
+
+          <button type="submit" [disabled]="requesting()" class="btn-primary disabled:opacity-60">
+            <span>{{ requesting() ? 'Sending...' : 'Next' }}</span>
+            @if (!requesting()) {
+              <lucide-icon [img]="ChevronRight" [size]="16" [strokeWidth]="2"></lucide-icon>
+            }
+          </button>
+        </form>
+      } @else {
+        <p class="text-primary text-[16px] font-semibold font-mono mb-3">Verify OTP</p>
+
+        <p class="text-subtext text-xs font-mono mb-6 leading-relaxed">
+          Please enter the 6-digits code we have sent to:<br />
+          <span class="text-heading">{{ pendingEmail() }}.</span>
+          <button
+            type="button"
+            (click)="editEmail()"
+            class="text-primary underline ml-1 cursor-pointer"
+          >
+            Edit
+          </button>
+        </p>
+
+        <div class="flex justify-center gap-2.5 mb-5">
+          @for (digit of otp(); track $index) {
+            <input
+              [id]="'email-otp-' + $index"
+              type="text"
+              maxlength="1"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              [value]="digit"
+              (keyup)="onKeyUp($event, $index)"
+              (paste)="onPaste($event)"
+              class="w-11 h-11 text-center border rounded-[2px] text-heading font-mono text-base outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-colors"
+              [class.border-primary]="digit"
+              [class.border-border]="!digit"
+            />
+          }
+        </div>
+
+        @if (otpError()) {
+          <p class="field-error text-center mb-4">{{ otpError() }}</p>
+        }
+
+        <app-alert [message]="error() ?? ''"></app-alert>
+
+        <p class="text-center text-xs text-subtext font-mono my-5">
+          @if (resendSeconds() > 0) {
+            You can request another code in: <span class="text-heading">{{ resendSeconds() }}s</span>
+          } @else {
+            <button type="button" (click)="resend()" class="text-primary hover:underline cursor-pointer">
+              Resend code
+            </button>
+          }
+        </p>
+
+        <button
+          type="button"
+          [disabled]="confirming()"
+          (click)="onVerify()"
+          class="btn-primary disabled:opacity-60"
+        >
+          {{ confirming() ? 'Verifying...' : 'Verify Code' }}
+        </button>
+      }
+    </div>
+  </div>
+}

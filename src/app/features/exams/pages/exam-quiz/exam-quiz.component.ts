@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { NgClass, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Subscription } from 'rxjs';
@@ -19,7 +19,7 @@ import { examsFeature } from '../../store/exams.reducer';
 @Component({
   selector: 'app-exam-quiz',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, AlertComponent],
+  imports: [NgClass, LucideAngularModule, AlertComponent],
   templateUrl: './exam-quiz.component.html',
 })
 export class ExamQuizComponent implements OnInit, OnDestroy {
