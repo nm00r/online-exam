@@ -1,118 +1,93 @@
 <div class="flex flex-col gap-6">
-  <div class="bg-primary text-white h-[76px] px-6 flex items-center gap-3 rounded-[2px]">
-    <lucide-icon [img]="UserIcon" [size]="26" [strokeWidth]="1.75"></lucide-icon>
-    <h1 class="font-sans text-[24px] font-semibold leading-none">Account Settings</h1>
+  <div class="flex items-stretch gap-3">
+    <button
+      type="button"
+      (click)="goBack()"
+      aria-label="Back"
+      class="w-12 bg-white border border-primary text-primary hover:bg-[#EFF6FF] transition-colors flex items-center justify-center rounded-[2px] flex-shrink-0 cursor-pointer"
+    >
+      <lucide-icon [img]="ChevronLeft" [size]="20" [strokeWidth]="2"></lucide-icon>
+    </button>
+
+    <div class="flex-1 bg-primary text-white h-[76px] px-6 flex items-center gap-3 rounded-[2px]">
+      <lucide-icon [img]="UserIcon" [size]="26" [strokeWidth]="1.75" class="flex-shrink-0"></lucide-icon>
+      <h1 class="font-sans text-[22px] sm:text-[26px] font-semibold leading-none">Account Settings</h1>
+    </div>
   </div>
 
-  @if (user(); as currentUser) {
-    <section class="bg-white border border-border/70 p-6 rounded-[2px]">
-      <h2 class="text-primary font-semibold text-lg font-mono mb-4">Profile Information</h2>
+  <div class="flex flex-col lg:flex-row gap-6 items-stretch">
+    <aside class="lg:w-[270px] bg-white border border-border/70 p-4 rounded-[2px] flex flex-col justify-between gap-6 flex-shrink-0 lg:min-h-[540px]">
+      <nav class="flex flex-col gap-2" aria-label="Account sections">
+        <button
+          type="button"
+          (click)="selectTab('profile')"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-[2px] text-sm font-mono transition-colors cursor-pointer text-left"
+          [class.bg-panel-from]="activeTab() === 'profile'"
+          [class.text-primary]="activeTab() === 'profile'"
+          [class.font-medium]="activeTab() === 'profile'"
+          [class.text-subtext]="activeTab() !== 'profile'"
+          [class.hover:text-heading]="activeTab() !== 'profile'"
+          [class.hover:bg-gray-50]="activeTab() !== 'profile'"
+        >
+          <lucide-icon [img]="UserCircle" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+          <span>Profile</span>
+        </button>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-mono text-sm">
-        <div class="bg-[#F5F9FF] p-4 rounded-[2px]">
-          <p class="text-xs text-subtext mb-1">Full Name</p>
-          <p class="text-heading font-medium">{{ currentUser.firstName }} {{ currentUser.lastName }}</p>
+        <button
+          type="button"
+          (click)="selectTab('password')"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-[2px] text-sm font-mono transition-colors cursor-pointer text-left"
+          [class.bg-panel-from]="activeTab() === 'password'"
+          [class.text-primary]="activeTab() === 'password'"
+          [class.font-medium]="activeTab() === 'password'"
+          [class.text-subtext]="activeTab() !== 'password'"
+          [class.hover:text-heading]="activeTab() !== 'password'"
+          [class.hover:bg-gray-50]="activeTab() !== 'password'"
+        >
+          <lucide-icon [img]="Lock" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+          <span>Change Password</span>
+        </button>
+      </nav>
+
+      <button
+        type="button"
+        (click)="logout()"
+        class="w-full flex items-center gap-3 px-4 py-3 rounded-[2px] bg-[#FEF2F2] hover:bg-red-100/80 text-error text-sm font-mono transition-colors cursor-pointer text-left"
+      >
+        <lucide-icon [img]="LogOut" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+        <span>Logout</span>
+      </button>
+    </aside>
+
+    <section class="flex-1 min-w-0 bg-white border border-border/70 p-6 lg:p-8 rounded-[2px]">
+      @if (loading() && activeTab() === 'profile') {
+        <div class="flex flex-col gap-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="h-12 bg-panel-from animate-pulse rounded-[2px]"></div>
+            <div class="h-12 bg-panel-from animate-pulse rounded-[2px]"></div>
+          </div>
+          <div class="h-12 bg-panel-from animate-pulse rounded-[2px]"></div>
+          <div class="h-12 bg-panel-from animate-pulse rounded-[2px]"></div>
+          <div class="h-12 bg-panel-from animate-pulse rounded-[2px]"></div>
         </div>
-
-        <div class="bg-[#F5F9FF] p-4 rounded-[2px]">
-          <p class="text-xs text-subtext mb-1">Username</p>
-          <p class="text-heading font-medium">{{ currentUser.username }}</p>
-        </div>
-
-        <div class="bg-[#F5F9FF] p-4 rounded-[2px]">
-          <p class="text-xs text-subtext mb-1">Email</p>
-          <p class="text-heading font-medium truncate">{{ currentUser.email }}</p>
-        </div>
-
-        <div class="bg-[#F5F9FF] p-4 rounded-[2px]">
-          <p class="text-xs text-subtext mb-1">Phone</p>
-          <p class="text-heading font-medium">{{ currentUser.phone || '—' }}</p>
-        </div>
-
-        <div class="bg-[#F5F9FF] p-4 rounded-[2px]">
-          <p class="text-xs text-subtext mb-1">Role</p>
-          <p class="text-primary font-semibold">{{ currentUser.role }}</p>
-        </div>
-      </div>
-    </section>
-  }
-
-  <section class="bg-white border border-border/70 p-6 rounded-[2px]">
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
-      <h2 class="text-primary font-semibold text-lg font-mono">My Exam Submissions</h2>
-
-      <form (submit)="onSearchSubmit($event)" class="flex items-center border border-border rounded-[2px] px-3 h-9 w-64 bg-white">
-        <lucide-icon [img]="Search" [size]="14" class="text-subtext mr-2 flex-shrink-0"></lucide-icon>
-        <input
-          type="text"
-          [value]="searchQuery()"
-          (input)="onSearchInput($event)"
-          placeholder="Search by exam title..."
-          class="text-xs font-mono text-heading outline-none flex-1 min-w-0"
-        />
-        @if (searchQuery()) {
-          <button type="button" (click)="clearSearch()" class="text-subtext hover:text-heading ml-1 cursor-pointer">
-            <lucide-icon [img]="X" [size]="14"></lucide-icon>
-          </button>
-        }
-      </form>
-    </div>
-
-    <app-alert [message]="error() ?? ''"></app-alert>
-
-    @if (loading() && submissions().length === 0) {
-      <div class="flex flex-col gap-3">
-        @for (s of [1, 2, 3]; track s) {
-          <div class="h-16 bg-[#F5F9FF] animate-pulse rounded-[2px]"></div>
-        }
-      </div>
-    } @else if (submissions().length === 0) {
-      <div class="bg-[#F5F9FF] p-8 text-center text-xs font-mono text-subtext rounded-[2px]">
-        You haven't submitted any exams yet.
-      </div>
-    } @else {
-      <div class="flex flex-col gap-3">
-        @for (item of submissions(); track item.id) {
-          <button
-            type="button"
-            (click)="viewSubmission(item.id)"
-            class="w-full text-left bg-[#F5F9FF] hover:bg-[#EFF6FF] border border-transparent hover:border-primary/40 p-4 rounded-[2px] flex flex-wrap items-center justify-between gap-4 transition-colors cursor-pointer"
-          >
-            <div>
-              <h3 class="text-primary font-semibold text-sm font-mono mb-1">
-                {{ item.exam?.title || item.examTitle }}
-              </h3>
-              <p class="text-xs font-mono text-subtext flex items-center gap-3">
-                <span>Correct: {{ item.correctAnswers }} / {{ item.totalQuestions }}</span>
-                <span class="flex items-center gap-1">
-                  <lucide-icon [img]="Clock" [size]="12"></lucide-icon>
-                  {{ item.submittedAt | date:'mediumDate' }}
-                </span>
-              </p>
-            </div>
-
-            <div class="flex items-center gap-3">
-              <span class="px-3 py-1 bg-white border border-primary/30 text-primary text-xs font-mono font-semibold rounded-[2px]">
-                Score: {{ item.score }}%
-              </span>
-              <lucide-icon [img]="ChevronRight" [size]="16" class="text-primary"></lucide-icon>
-            </div>
-          </button>
-        }
-      </div>
-
-      @if (hasMore()) {
-        <div class="flex justify-center mt-4">
-          <button
-            type="button"
-            (click)="loadMore()"
-            [disabled]="loading()"
-            class="text-xs font-mono text-primary hover:underline cursor-pointer"
-          >
-            {{ loading() ? 'Loading...' : 'Load more submissions' }}
-          </button>
-        </div>
+      } @else if (activeTab() === 'profile') {
+        <app-profile-form></app-profile-form>
+      } @else {
+        <app-change-password-form></app-change-password-form>
       }
-    }
-  </section>
+    </section>
+  </div>
 </div>
+
+<app-change-email-modal></app-change-email-modal>
+<app-delete-account-modal></app-delete-account-modal>
+
+@if (toastMessage(); as msg) {
+  <div
+    role="status"
+    class="fixed bottom-6 right-6 z-50 bg-[#1F2937] text-white px-4 py-3 rounded-[2px] shadow-lg flex items-center gap-2.5 text-xs font-mono"
+  >
+    <lucide-icon [img]="Check" [size]="15" [strokeWidth]="2.5" class="text-[#10B981] flex-shrink-0"></lucide-icon>
+    <span>{{ msg }}</span>
+  </div>
+}

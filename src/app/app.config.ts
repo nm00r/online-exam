@@ -12,6 +12,8 @@ import { diplomasFeature } from './features/diplomas/store/diplomas.reducer';
 import * as diplomasEffects from './features/diplomas/store/diplomas.effects';
 import { examsFeature } from './features/exams/store/exams.reducer';
 import * as examsEffects from './features/exams/store/exams.effects';
+import { accountFeature } from './features/account/store/account.reducer';
+import * as accountEffects from './features/account/store/account.effects';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,7 +24,8 @@ export const appConfig: ApplicationConfig = {
       [authFeature.name]: authFeature.reducer,
       [diplomasFeature.name]: diplomasFeature.reducer,
       [examsFeature.name]: examsFeature.reducer,
+      [accountFeature.name]: accountFeature.reducer,
     }),
-    provideEffects(authEffects, diplomasEffects, examsEffects),
+    provideEffects(authEffects, diplomasEffects, examsEffects, accountEffects),
   ],
 };

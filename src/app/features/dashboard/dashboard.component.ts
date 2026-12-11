@@ -1,5 +1,5 @@
 import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { NgClass, isPlatformBrowser } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import {
@@ -25,7 +25,7 @@ import { examsFeature } from '../exams/store/exams.reducer';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule, AlertComponent],
+  imports: [NgClass, ReactiveFormsModule, LucideAngularModule, AlertComponent],
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit {

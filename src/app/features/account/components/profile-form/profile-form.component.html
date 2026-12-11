@@ -1,0 +1,149 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="flex flex-col gap-5">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div>
+      <label for="profile-firstName" class="field-label">First name</label>
+      <input
+        id="profile-firstName"
+        type="text"
+        formControlName="firstName"
+        placeholder="Ahmed"
+        autocomplete="given-name"
+        [class]="'input-field ' + (submitted() && firstName.invalid ? 'error' : '')"
+      />
+      @if (submitted() && firstName.errors?.['required']) {
+        <p class="field-error">First name is required</p>
+      }
+    </div>
+
+    <div>
+      <label for="profile-lastName" class="field-label">Last name</label>
+      <input
+        id="profile-lastName"
+        type="text"
+        formControlName="lastName"
+        placeholder="Abdullah"
+        autocomplete="family-name"
+        [class]="'input-field ' + (submitted() && lastName.invalid ? 'error' : '')"
+      />
+      @if (submitted() && lastName.errors?.['required']) {
+        <p class="field-error">Last name is required</p>
+      }
+    </div>
+  </div>
+
+  <div>
+    <label for="profile-username" class="field-label">Username</label>
+    <input
+      id="profile-username"
+      type="text"
+      [value]="user()?.username ?? ''"
+      readonly
+      class="input-field !bg-[#F3F4F6] text-subtext cursor-default focus:!border-border focus:!ring-0"
+    />
+  </div>
+
+  <div>
+    <div class="flex items-center justify-between mb-2">
+      <label for="profile-email" class="field-label !mb-0">Email</label>
+      <button
+        type="button"
+        (click)="openChangeEmail()"
+        class="flex items-center gap-1 text-xs font-mono text-primary hover:underline cursor-pointer"
+      >
+        <lucide-icon [img]="Pencil" [size]="12" [strokeWidth]="2"></lucide-icon>
+        <span>Change</span>
+      </button>
+    </div>
+    <input
+      id="profile-email"
+      type="email"
+      [value]="user()?.email ?? ''"
+      disabled
+      class="input-field disabled:bg-white disabled:text-heading disabled:cursor-not-allowed"
+    />
+  </div>
+
+  <div class="relative">
+    <label for="profile-phone" class="field-label">Phone</label>
+    <div class="flex items-center h-[46px] border border-border rounded-[2px] focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20 transition-colors bg-white">
+      <button
+        type="button"
+        (click)="toggleDropdown()"
+        class="flex items-center gap-1.5 px-3 h-full text-sm text-heading font-mono flex-shrink-0 hover:bg-gray-50 cursor-pointer"
+        aria-label="Select country code"
+      >
+        <img
+          [src]="'assets/flags/' + selectedCountry().iso2 + '.svg'"
+          [alt]="selectedCountry().name"
+          class="w-5 h-3.5 object-cover rounded-[1px] flex-shrink-0"
+        />
+        <span>{{ selectedCountry().iso2.toUpperCase() }}(+{{ selectedCountry().dialCode }})</span>
+        <lucide-icon [img]="ChevronsUpDown" [size]="14" class="text-subtext"></lucide-icon>
+      </button>
+      <input
+        id="profile-phone"
+        type="tel"
+        formControlName="phone"
+        placeholder="1012345678"
+        autocomplete="tel"
+        class="flex-1 min-w-0 pr-3 py-2 text-sm font-mono text-heading outline-none bg-white placeholder-[#9CA3AF]"
+      />
+    </div>
+    @if (phoneError()) {
+      <p class="field-error">{{ phoneError() }}</p>
+    }
+
+    @if (dropdownOpen()) {
+      <div class="absolute left-0 right-0 top-full mt-1 bg-white border border-border rounded-[2px] shadow-lg z-20 max-h-60 flex flex-col">
+        <div class="p-2 border-b border-border">
+          <input
+            type="text"
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+            placeholder="Search country or code..."
+            class="w-full px-2.5 py-1.5 text-xs font-mono border border-border rounded-[2px] outline-none focus:border-primary"
+          />
+        </div>
+        <div class="overflow-y-auto flex-1">
+          @for (country of filteredCountries(); track country.iso2) {
+            <button
+              type="button"
+              (click)="selectCountry(country)"
+              class="w-full flex items-center gap-2.5 px-3 py-2 text-left text-xs font-mono hover:bg-[#EFF6FF] transition-colors cursor-pointer"
+              [class.bg-[#EFF6FF]]="country.iso2 === selectedCountry().iso2"
+            >
+              <img
+                [src]="'assets/flags/' + country.iso2 + '.svg'"
+                [alt]="country.name"
+                loading="lazy"
+                class="w-5 h-3.5 object-cover rounded-[1px] flex-shrink-0"
+              />
+              <span class="flex-1 truncate text-heading">{{ country.name }}</span>
+              <span class="text-subtext">+{{ country.dialCode }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <app-alert [message]="error() ?? ''"></app-alert>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+    <button
+      type="button"
+      (click)="openDeleteAccount()"
+      class="w-full h-[46px] bg-[#FEF2F2] hover:bg-red-100/80 text-error px-6 rounded-[2px] text-[14px] leading-none font-medium font-mono transition-colors cursor-pointer flex items-center justify-center"
+    >
+      Delete My Account
+    </button>
+
+    <button
+      type="submit"
+      [disabled]="saving()"
+      class="btn-primary disabled:opacity-60"
+    >
+      {{ saving() ? 'Saving...' : 'Save Changes' }}
+    </button>
+  </div>
+</form>

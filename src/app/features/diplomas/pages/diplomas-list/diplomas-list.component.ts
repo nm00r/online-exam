@@ -1,5 +1,5 @@
 import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import {
@@ -17,7 +17,7 @@ import { diplomasFeature } from '../../store/diplomas.reducer';
 @Component({
   selector: 'app-diplomas-list',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, AlertComponent],
+  imports: [LucideAngularModule, AlertComponent],
   templateUrl: './diplomas-list.component.html',
 })
 export class DiplomasListComponent implements OnInit {

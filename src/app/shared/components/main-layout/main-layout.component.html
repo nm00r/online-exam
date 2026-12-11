@@ -1,5 +1,5 @@
 <div class="min-h-screen w-full flex flex-col lg:flex-row bg-white">
-  <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-[#F5F9FF] border-b border-border">
+  <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-panel-from border-b border-border">
     <a routerLink="/diplomas" class="flex items-center gap-2">
       <div class="w-7 h-7 rounded-[4px] bg-primary text-white flex items-center justify-center">
         <lucide-icon [img]="FolderCode" [size]="16" [strokeWidth]="2"></lucide-icon>
@@ -17,7 +17,7 @@
   </header>
 
   <aside
-    class="lg:w-[290px] lg:min-h-screen bg-[#F5F9FF] border-r border-border/70 flex flex-col justify-between p-6 flex-shrink-0"
+    class="lg:w-[290px] lg:min-h-screen bg-panel-from border-r border-border/70 flex flex-col justify-between p-6 flex-shrink-0"
     [class.hidden]="!mobileSidebarOpen()"
     [class.lg:flex]="true"
   >
@@ -67,7 +67,7 @@
           <button
             type="button"
             (click)="goToAccount()"
-            class="w-full flex items-center gap-3 px-4 py-3 text-left text-sm font-mono text-heading hover:bg-[#F5F9FF] transition-colors cursor-pointer"
+            class="w-full flex items-center gap-3 px-4 py-3 text-left text-sm font-mono text-heading hover:bg-panel-from transition-colors cursor-pointer"
           >
             <lucide-icon [img]="UserIcon" [size]="16" class="text-subtext"></lucide-icon>
             <span>Account</span>
@@ -77,7 +77,7 @@
             <button
               type="button"
               (click)="goToDashboard()"
-              class="w-full flex items-center gap-3 px-4 py-3 text-left text-sm font-mono text-heading hover:bg-[#F5F9FF] border-t border-border/60 transition-colors cursor-pointer"
+              class="w-full flex items-center gap-3 px-4 py-3 text-left text-sm font-mono text-heading hover:bg-panel-from border-t border-border/60 transition-colors cursor-pointer"
             >
               <lucide-icon [img]="Settings" [size]="16" class="text-subtext"></lucide-icon>
               <span>Dashboard</span>
