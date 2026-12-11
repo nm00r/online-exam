@@ -82,6 +82,9 @@
         class="flex-1 pr-3 py-2 text-sm font-mono text-heading outline-none bg-white placeholder-[#9CA3AF]"
       />
     </div>
+    @if (phoneError()) {
+      <p class="field-error">{{ phoneError() }}</p>
+    }
 
     @if (dropdownOpen()) {
       <div class="absolute left-0 right-0 top-full mt-1 bg-white border border-border rounded-[2px] shadow-lg z-20 max-h-60 flex flex-col">

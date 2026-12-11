@@ -19,7 +19,6 @@
       pattern="[0-9]*"
       [value]="digit"
       (keyup)="onKeyUp($event, $index)"
-      [attr.aria-label]="'OTP digit ' + ($index + 1)"
       class="w-12 h-12 text-center border rounded-[2px] text-heading font-mono text-base outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-colors"
       [class.border-primary]="digit"
       [class.border-border]="!digit"
