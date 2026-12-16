@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { SlicePipe, isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Subscription } from 'rxjs';
@@ -23,7 +23,7 @@ import { examsFeature } from '../../store/exams.reducer';
 @Component({
   selector: 'app-exams-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, LucideAngularModule, AlertComponent],
+  imports: [SlicePipe, RouterModule, LucideAngularModule, AlertComponent],
   templateUrl: './exams-list.component.html',
 })
 export class ExamsListComponent implements OnInit, OnDestroy {

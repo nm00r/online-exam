@@ -1,5 +1,6 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
 import { RegisterDraft, User } from '../../../core/models/auth.model';
+import { AccountActions } from '../../account/store/account.actions';
 import { AuthActions } from './auth.actions';
 
 export interface AuthState {
@@ -158,6 +159,18 @@ export const authFeature = createFeature({
       loading: false,
       error,
     })),
+
+    on(
+      AccountActions.loadProfileSuccess,
+      AccountActions.updateProfileSuccess,
+      AccountActions.confirmEmailChangeSuccess,
+      (state, { user }) => ({
+        ...state,
+        user,
+      })
+    ),
+
+    on(AccountActions.deleteAccountSuccess, () => initialState),
 
     on(AuthActions.logout, () => initialState)
   ),
