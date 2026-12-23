@@ -1,17 +1,17 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { LucideAngularModule, ChevronRight } from 'lucide-angular';
 import { AlertComponent } from '../../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { AuthActions } from '../store/auth.actions';
 import { authFeature } from '../store/auth.reducer';
 
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, AlertComponent],
+  imports: [ReactiveFormsModule, RouterModule, LucideAngularModule, AlertComponent, TranslatePipe],
   templateUrl: './forgot-password.component.html',
 })
 export class ForgotPasswordComponent implements OnInit {

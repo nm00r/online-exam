@@ -4,7 +4,9 @@ import { Store } from '@ngrx/store';
 import { allCountries, CountryData } from 'country-telephone-data';
 import { ChevronsUpDown, LucideAngularModule, Pencil } from 'lucide-angular';
 import { DEFAULT_COUNTRY, formatPhoneNumber, parsePhoneNumber } from '../../../../core/utils/phone.utils';
+import { TranslationService } from '../../../../core/services/translation.service';
 import { AlertComponent } from '../../../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { authFeature } from '../../../auth/store/auth.reducer';
 import { AccountActions } from '../../store/account.actions';
 import { accountFeature } from '../../store/account.reducer';
@@ -12,13 +14,14 @@ import { accountFeature } from '../../store/account.reducer';
 @Component({
   selector: 'app-profile-form',
   standalone: true,
-  imports: [ReactiveFormsModule, LucideAngularModule, AlertComponent],
+  imports: [ReactiveFormsModule, LucideAngularModule, AlertComponent, TranslatePipe],
   templateUrl: './profile-form.component.html',
 })
 export class ProfileFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly store = inject(Store);
   private readonly elementRef = inject(ElementRef);
+  private readonly i18n = inject(TranslationService);
 
   readonly Pencil = Pencil;
   readonly ChevronsUpDown = ChevronsUpDown;
@@ -121,7 +124,7 @@ export class ProfileFormComponent {
     const raw = this.form.getRawValue();
     const { phone, error } = formatPhoneNumber(raw.phone, this.selectedCountry());
     if (error) {
-      this.phoneError.set(error);
+      this.phoneError.set(this.i18n.t(error));
       return;
     }
 

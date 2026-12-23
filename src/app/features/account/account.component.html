@@ -3,7 +3,7 @@
     <button
       type="button"
       (click)="goBack()"
-      aria-label="Back"
+      [attr.aria-label]="'COMMON.BACK' | t"
       class="w-12 bg-white border border-primary text-primary hover:bg-[#EFF6FF] transition-colors flex items-center justify-center rounded-[2px] flex-shrink-0 cursor-pointer"
     >
       <lucide-icon [img]="ChevronLeft" [size]="20" [strokeWidth]="2"></lucide-icon>
@@ -11,7 +11,7 @@
 
     <div class="flex-1 bg-primary text-white h-[76px] px-6 flex items-center gap-3 rounded-[2px]">
       <lucide-icon [img]="UserIcon" [size]="26" [strokeWidth]="1.75" class="flex-shrink-0"></lucide-icon>
-      <h1 class="font-sans text-[22px] sm:text-[26px] font-semibold leading-none">Account Settings</h1>
+      <h1 class="font-sans text-[22px] sm:text-[26px] font-semibold leading-none">{{ 'ACCOUNT.TITLE' | t }}</h1>
     </div>
   </div>
 
@@ -21,7 +21,7 @@
         <button
           type="button"
           (click)="selectTab('profile')"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-[2px] text-sm font-mono transition-colors cursor-pointer text-left"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-[2px] text-sm font-mono transition-colors cursor-pointer text-start"
           [class.bg-panel-from]="activeTab() === 'profile'"
           [class.text-primary]="activeTab() === 'profile'"
           [class.font-medium]="activeTab() === 'profile'"
@@ -30,13 +30,13 @@
           [class.hover:bg-gray-50]="activeTab() !== 'profile'"
         >
           <lucide-icon [img]="UserCircle" [size]="18" [strokeWidth]="1.75"></lucide-icon>
-          <span>Profile</span>
+          <span>{{ 'ACCOUNT.PROFILE' | t }}</span>
         </button>
 
         <button
           type="button"
           (click)="selectTab('password')"
-          class="w-full flex items-center gap-3 px-4 py-3 rounded-[2px] text-sm font-mono transition-colors cursor-pointer text-left"
+          class="w-full flex items-center gap-3 px-4 py-3 rounded-[2px] text-sm font-mono transition-colors cursor-pointer text-start"
           [class.bg-panel-from]="activeTab() === 'password'"
           [class.text-primary]="activeTab() === 'password'"
           [class.font-medium]="activeTab() === 'password'"
@@ -45,17 +45,17 @@
           [class.hover:bg-gray-50]="activeTab() !== 'password'"
         >
           <lucide-icon [img]="Lock" [size]="18" [strokeWidth]="1.75"></lucide-icon>
-          <span>Change Password</span>
+          <span>{{ 'ACCOUNT.CHANGE_PASSWORD' | t }}</span>
         </button>
       </nav>
 
       <button
         type="button"
         (click)="logout()"
-        class="w-full flex items-center gap-3 px-4 py-3 rounded-[2px] bg-[#FEF2F2] hover:bg-red-100/80 text-error text-sm font-mono transition-colors cursor-pointer text-left"
+        class="w-full flex items-center gap-3 px-4 py-3 rounded-[2px] bg-[#FEF2F2] hover:bg-red-100/80 text-error text-sm font-mono transition-colors cursor-pointer text-start"
       >
         <lucide-icon [img]="LogOut" [size]="18" [strokeWidth]="1.75"></lucide-icon>
-        <span>Logout</span>
+        <span>{{ 'NAV.LOGOUT' | t }}</span>
       </button>
     </aside>
 
@@ -85,9 +85,9 @@
 @if (toastMessage(); as msg) {
   <div
     role="status"
-    class="fixed bottom-6 right-6 z-50 bg-[#1F2937] text-white px-4 py-3 rounded-[2px] shadow-lg flex items-center gap-2.5 text-xs font-mono"
+    class="fixed bottom-6 end-6 z-50 bg-[#1F2937] text-white px-4 py-3 rounded-[2px] shadow-lg flex items-center gap-2.5 text-xs font-mono"
   >
     <lucide-icon [img]="Check" [size]="15" [strokeWidth]="2.5" class="text-[#10B981] flex-shrink-0"></lucide-icon>
-    <span>{{ msg }}</span>
+    <span>{{ msg | t }}</span>
   </div>
 }

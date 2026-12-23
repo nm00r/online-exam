@@ -1,21 +1,23 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
+import { TranslationService } from '../../../../core/services/translation.service';
 import { StepperComponent } from '../../../../shared/components/stepper/stepper.component';
 import { AlertComponent } from '../../../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { AuthActions } from '../../store/auth.actions';
 import { authFeature } from '../../store/auth.reducer';
 
 @Component({
   selector: 'app-register-otp',
   standalone: true,
-  imports: [CommonModule, RouterModule, StepperComponent, AlertComponent],
+  imports: [RouterModule, StepperComponent, AlertComponent, TranslatePipe],
   templateUrl: './register-otp.component.html',
 })
 export class RegisterOtpComponent implements OnInit, OnDestroy {
   private readonly store = inject(Store);
   private readonly router = inject(Router);
+  private readonly i18n = inject(TranslationService);
 
   readonly loading = this.store.selectSignal(authFeature.selectLoading);
   readonly error = this.store.selectSignal(authFeature.selectError);
@@ -71,7 +73,7 @@ export class RegisterOtpComponent implements OnInit, OnDestroy {
   onVerify(): void {
     const code = this.otp().join('');
     if (code.length < 6) {
-      this.localError.set('Please enter all 6 digits');
+      this.localError.set(this.i18n.t('VALIDATION.OTP_REQUIRED'));
       return;
     }
 

@@ -1,21 +1,28 @@
 import { Component, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { AlertTriangle, LucideAngularModule, X } from 'lucide-angular';
-import { AlertComponent } from '../../../../shared/components/alert/alert.component';
+import { ConfirmModalComponent } from '../../../../shared/components/confirm-modal/confirm-modal.component';
 import { AccountActions } from '../../store/account.actions';
 import { accountFeature } from '../../store/account.reducer';
 
 @Component({
   selector: 'app-delete-account-modal',
   standalone: true,
-  imports: [LucideAngularModule, AlertComponent],
-  templateUrl: './delete-account-modal.component.html',
+  imports: [ConfirmModalComponent],
+  template: `
+    <app-confirm-modal
+      [open]="open()"
+      title="ACCOUNT.DELETE_CONFIRM_TITLE"
+      description="ACCOUNT.DELETE_CONFIRM_DESC"
+      confirmLabel="ACCOUNT.YES_DELETE"
+      [loading]="deleting()"
+      [error]="error() ?? ''"
+      (closed)="close()"
+      (confirmed)="confirm()"
+    ></app-confirm-modal>
+  `,
 })
 export class DeleteAccountModalComponent {
   private readonly store = inject(Store);
-
-  readonly X = X;
-  readonly AlertTriangle = AlertTriangle;
 
   readonly open = this.store.selectSignal(accountFeature.selectDeleteModalOpen);
   readonly deleting = this.store.selectSignal(accountFeature.selectDeletingAccount);

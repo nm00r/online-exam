@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { User } from './core/models/auth.model';
+import { TranslationService } from './core/services/translation.service';
 import { AuthActions } from './features/auth/store/auth.actions';
 
 @Component({
@@ -15,6 +16,7 @@ import { AuthActions } from './features/auth/store/auth.actions';
 export class AppComponent implements OnInit {
   private readonly store = inject(Store);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly i18n = inject(TranslationService);
 
   title = 'online-exam';
 

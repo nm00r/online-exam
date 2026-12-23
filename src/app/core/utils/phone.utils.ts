@@ -53,7 +53,7 @@ export function formatPhoneNumber(
     if (!/^01[0125][0-9]{8}$/.test(local)) {
       return {
         phone: '',
-        error: 'Please enter a valid Egyptian mobile number (e.g. 01551234567)',
+        error: 'VALIDATION.EGYPT_PHONE_INVALID',
       };
     }
     return { phone: local, error: '' };

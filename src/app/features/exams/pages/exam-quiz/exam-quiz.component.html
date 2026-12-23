@@ -3,7 +3,7 @@
     <button
       type="button"
       (click)="goBack()"
-      aria-label="Back to exams"
+      [attr.aria-label]="'COMMON.BACK' | t"
       class="w-12 bg-white border border-primary text-primary hover:bg-[#EFF6FF] transition-colors flex items-center justify-center rounded-[2px] flex-shrink-0 cursor-pointer"
     >
       <lucide-icon [img]="ChevronLeft" [size]="20" [strokeWidth]="2"></lucide-icon>
@@ -32,11 +32,11 @@
             <span class="truncate">{{ quizSubTitle() }}</span>
             @if (submissionResult(); as result) {
               <span class="flex-shrink-0">
-                Question <strong class="text-primary">{{ result.submission.totalQuestions }}</strong> of {{ result.submission.totalQuestions }}
+                {{ 'EXAMS.QUESTION_OF' | t:{ current: result.submission.totalQuestions, total: result.submission.totalQuestions } }}
               </span>
             } @else if (questions().length > 0) {
               <span class="flex-shrink-0">
-                Question <strong class="text-primary">{{ currentIndex() + 1 }}</strong> of {{ questions().length }}
+                {{ 'EXAMS.QUESTION_OF' | t:{ current: currentIndex() + 1, total: questions().length } }}
               </span>
             }
           </div>
@@ -65,7 +65,7 @@
 
       @if (submissionResult(); as result) {
         <div class="mt-6">
-          <h2 class="text-primary font-semibold text-xl font-mono mb-6">Results:</h2>
+          <h2 class="text-primary font-semibold text-xl font-mono mb-6">{{ 'EXAMS.RESULTS' | t }}</h2>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
             <div class="lg:col-span-4 bg-panel-from p-8 flex flex-col items-center justify-center rounded-[2px]">
@@ -79,11 +79,11 @@
               <div class="flex flex-col gap-2 text-xs font-mono text-heading">
                 <div class="flex items-center gap-2">
                   <span class="w-3 h-3 bg-[#10B981] inline-block"></span>
-                  <span>Correct: {{ result.submission.correctAnswers }}</span>
+                  <span>{{ 'EXAMS.CORRECT' | t:{ count: result.submission.correctAnswers } }}</span>
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="w-3 h-3 bg-[#EF4444] inline-block"></span>
-                  <span>Incorrect: {{ result.submission.wrongAnswers }}</span>
+                  <span>{{ 'EXAMS.INCORRECT' | t:{ count: result.submission.wrongAnswers } }}</span>
                 </div>
               </div>
             </div>
@@ -131,7 +131,7 @@
               class="h-[46px] bg-[#E5E7EB] hover:bg-[#D1D5DB] text-heading text-sm font-mono font-medium rounded-[2px] flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <lucide-icon [img]="RotateCcw" [size]="16"></lucide-icon>
-              <span>Restart</span>
+              <span>{{ 'EXAMS.RESTART' | t }}</span>
             </button>
 
             <button
@@ -140,7 +140,7 @@
               class="btn-primary"
             >
               <lucide-icon [img]="FolderSearch" [size]="16"></lucide-icon>
-              <span>Explore</span>
+              <span>{{ 'EXAMS.EXPLORE' | t }}</span>
             </button>
           </div>
         </div>
@@ -181,7 +181,7 @@
                 class="h-[46px] bg-[#E5E7EB] hover:bg-[#D1D5DB] disabled:opacity-60 disabled:cursor-not-allowed text-heading text-sm font-mono font-medium rounded-[2px] flex items-center justify-center gap-2 cursor-pointer transition-colors"
               >
                 <lucide-icon [img]="ChevronLeft" [size]="16"></lucide-icon>
-                <span>Previous</span>
+                <span>{{ 'COMMON.PREVIOUS' | t }}</span>
               </button>
 
               <button
@@ -191,17 +191,17 @@
                 class="btn-primary disabled:opacity-60"
               >
                 @if (currentIndex() < questions().length - 1) {
-                  <span>Next</span>
+                  <span>{{ 'COMMON.NEXT' | t }}</span>
                   <lucide-icon [img]="ChevronRight" [size]="16"></lucide-icon>
                 } @else {
-                  <span>{{ submitting() ? 'Submitting...' : 'Submit' }}</span>
+                  <span>{{ (submitting() ? 'COMMON.SUBMITTING' : 'COMMON.SUBMIT') | t }}</span>
                 }
               </button>
             </div>
           </div>
         } @else {
           <div class="py-12 text-center font-mono text-sm text-subtext">
-            No questions available for this exam yet.
+            {{ 'EXAMS.NO_QUESTIONS' | t }}
           </div>
         }
       }

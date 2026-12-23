@@ -69,7 +69,7 @@ export const accountFeature = createFeature({
       ...state,
       savingProfile: false,
       error: null,
-      toastMessage: 'Your profile has been updated.',
+      toastMessage: 'ACCOUNT.PROFILE_UPDATED',
     })),
     on(AccountActions.updateProfileFailure, (state, { error }) => ({
       ...state,
@@ -86,7 +86,7 @@ export const accountFeature = createFeature({
       ...state,
       changingPassword: false,
       passwordError: null,
-      toastMessage: 'Your password has been updated.',
+      toastMessage: 'ACCOUNT.PASSWORD_UPDATED',
       passwordUpdatedCount: state.passwordUpdatedCount + 1,
     })),
     on(AccountActions.changePasswordFailure, (state, { error }) => ({
@@ -144,7 +144,7 @@ export const accountFeature = createFeature({
       emailStep: 0 as const,
       pendingNewEmail: '',
       emailError: null,
-      toastMessage: 'Your email has been updated.',
+      toastMessage: 'ACCOUNT.EMAIL_UPDATED',
     })),
     on(AccountActions.confirmEmailChangeFailure, (state, { error }) => ({
       ...state,

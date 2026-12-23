@@ -14,7 +14,9 @@ import {
   X,
 } from 'lucide-angular';
 import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
+import { TranslationService } from '../../../../core/services/translation.service';
 import { AlertComponent } from '../../../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { DiplomasActions } from '../../../diplomas/store/diplomas.actions';
 import { diplomasFeature } from '../../../diplomas/store/diplomas.reducer';
 import { ExamsActions } from '../../store/exams.actions';
@@ -23,7 +25,7 @@ import { examsFeature } from '../../store/exams.reducer';
 @Component({
   selector: 'app-exams-list',
   standalone: true,
-  imports: [SlicePipe, RouterModule, LucideAngularModule, AlertComponent],
+  imports: [SlicePipe, RouterModule, LucideAngularModule, AlertComponent, TranslatePipe],
   templateUrl: './exams-list.component.html',
 })
 export class ExamsListComponent implements OnInit, OnDestroy {
@@ -31,6 +33,7 @@ export class ExamsListComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly breadcrumb = inject(BreadcrumbService);
+  private readonly i18n = inject(TranslationService);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly ChevronLeft = ChevronLeft;
@@ -54,7 +57,9 @@ export class ExamsListComponent implements OnInit, OnDestroy {
   readonly hasMore = computed(() => this.metadata().page < this.metadata().totalPages);
   readonly headerTitle = computed(() => {
     const diplomaTitle = this.selectedDiploma()?.title || this.exams()[0]?.diploma?.title;
-    return diplomaTitle ? `${diplomaTitle} Exams` : 'Exams';
+    return diplomaTitle
+      ? this.i18n.t('EXAMS.DIPLOMA_EXAMS', { title: diplomaTitle })
+      : this.i18n.t('EXAMS.TITLE');
   });
 
   private sub?: Subscription;
@@ -64,8 +69,8 @@ export class ExamsListComponent implements OnInit, OnDestroy {
     this.diplomaId.set(id);
 
     this.breadcrumb.items.set([
-      { label: 'Diplomas', route: '/diplomas' },
-      { label: 'Exams' },
+      { label: 'NAV.DIPLOMAS', route: '/diplomas' },
+      { label: 'NAV.EXAMS' },
     ]);
 
     if (!isPlatformBrowser(this.platformId)) {
@@ -77,9 +82,9 @@ export class ExamsListComponent implements OnInit, OnDestroy {
       this.sub = this.store.select(diplomasFeature.selectSelectedDiploma).subscribe((diploma) => {
         if (diploma) {
           this.breadcrumb.items.set([
-            { label: 'Diplomas', route: '/diplomas' },
+            { label: 'NAV.DIPLOMAS', route: '/diplomas' },
             { label: diploma.title },
-            { label: 'Exams' },
+            { label: 'NAV.EXAMS' },
           ]);
         }
       });

@@ -1,0 +1,208 @@
+<div class="sticky top-0 z-20 bg-white border-b border-border/60 px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-4">
+  <app-pagination
+    [page]="metadata().page"
+    [totalPages]="metadata().totalPages"
+    [total]="metadata().total"
+    [loading]="loading()"
+    (prev)="prevPage()"
+    (next)="nextPage()"
+  ></app-pagination>
+
+  <button
+    type="button"
+    (click)="addNew()"
+    class="bg-[#10B981] hover:bg-[#059669] text-white px-4 py-2.5 rounded-[2px] text-xs font-mono font-medium flex items-center gap-2 transition-colors cursor-pointer"
+  >
+    <lucide-icon [img]="Plus" [size]="14" [strokeWidth]="2.25"></lucide-icon>
+    <span>{{ 'ADMIN.CREATE_NEW_EXAM' | t }}</span>
+  </button>
+</div>
+
+<div class="p-6 lg:p-8 flex flex-col gap-5">
+  <app-alert [message]="error() ?? ''"></app-alert>
+
+  <app-filter-panel
+    [search]="searchInput()"
+    (searchChange)="searchInput.set($event)"
+    (apply)="applyFilters()"
+    (clear)="clearFilters()"
+  >
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      <select
+        [value]="diplomaInput()"
+        (change)="onDiplomaChange($event)"
+        [attr.aria-label]="'ADMIN.DIPLOMA' | t"
+        class="input-field !h-[40px]"
+        [class.!text-[#9CA3AF]]="!diplomaInput()"
+      >
+        <option value="">{{ 'ADMIN.DIPLOMA_FILTER_ALL' | t }}</option>
+        @for (d of diplomas(); track d.id) {
+          <option [value]="d.id">{{ d.title }}</option>
+        }
+      </select>
+
+      <select
+        [value]="immutableInput()"
+        (change)="onImmutableChange($event)"
+        [attr.aria-label]="'ADMIN.IMMUTABILITY' | t"
+        class="input-field !h-[40px]"
+        [class.!text-[#9CA3AF]]="!immutableInput()"
+      >
+        <option value="">{{ 'ADMIN.IMMUTABILITY' | t }} ({{ 'COMMON.NONE' | t }})</option>
+        <option value="true">{{ 'COMMON.IMMUTABLE' | t }}</option>
+        <option value="false">{{ 'COMMON.MUTABLE' | t }}</option>
+      </select>
+    </div>
+  </app-filter-panel>
+
+  <section class="bg-white border border-border/80 rounded-[2px]">
+    <div class="bg-primary text-white px-4 py-2.5 grid grid-cols-12 gap-4 items-center text-xs font-mono font-medium rounded-t-[2px]">
+      <div class="col-span-2 sm:col-span-1">{{ 'ADMIN.IMAGE' | t }}</div>
+      <div class="col-span-4 sm:col-span-4">{{ 'ADMIN.TITLE' | t }}</div>
+      <div class="col-span-3 sm:col-span-3">{{ 'ADMIN.DIPLOMA' | t }}</div>
+      <div class="col-span-2 sm:col-span-2">{{ 'ADMIN.NO_OF_QUESTIONS' | t }}</div>
+      <div class="col-span-1 sm:col-span-2 flex justify-end relative">
+        <button
+          type="button"
+          (click)="toggleSortMenu($event)"
+          class="flex items-center gap-1.5 hover:text-white/85 cursor-pointer"
+        >
+          <span>{{ 'ADMIN.SORT' | t }}</span>
+          <lucide-icon [img]="ArrowUpDown" [size]="13"></lucide-icon>
+        </button>
+
+        @if (sortMenuOpen()) {
+          <div class="absolute end-0 top-full mt-2 w-60 bg-white border border-border rounded-[2px] shadow-lg py-1 z-30 text-heading">
+            @for (option of sortOptions; track option.labelKey) {
+              <button
+                type="button"
+                (click)="selectSort(option)"
+                class="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-start text-xs font-mono transition-colors cursor-pointer"
+                [class.bg-[#EFF6FF]]="isSortActive(option)"
+                [class.text-primary]="isSortActive(option)"
+                [class.font-medium]="isSortActive(option)"
+                [class.hover:bg-gray-50]="!isSortActive(option)"
+              >
+                <lucide-icon [img]="option.icon" [size]="14"></lucide-icon>
+                <span>{{ option.labelKey | t }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (loading() && exams().length === 0) {
+      <div class="p-4 flex flex-col gap-3">
+        @for (s of [1, 2, 3, 4, 5, 6]; track s) {
+          <div class="h-14 bg-panel-from animate-pulse rounded-[2px]"></div>
+        }
+      </div>
+    } @else if (exams().length === 0) {
+      <div class="p-10 text-center text-xs font-mono text-subtext">
+        {{ 'ADMIN.NO_EXAMS' | t }}
+      </div>
+    } @else {
+      <div class="divide-y divide-border/60">
+        @for (exam of exams(); track exam.id) {
+          <div class="px-4 py-3 grid grid-cols-12 gap-4 items-center hover:bg-panel-from transition-colors">
+            <div class="col-span-2 sm:col-span-1">
+              @if (exam.image) {
+                <img
+                  [src]="exam.image"
+                  [alt]="exam.title"
+                  class="w-11 h-11 object-cover rounded-[2px] border border-border/60 bg-white"
+                />
+              } @else {
+                <div class="w-11 h-11 rounded-[2px] border border-border/60 bg-panel-from flex items-center justify-center text-primary">
+                  <lucide-icon [img]="BookOpenCheck" [size]="18"></lucide-icon>
+                </div>
+              }
+            </div>
+
+            <div class="col-span-4 sm:col-span-4 min-w-0">
+              <p [title]="exam.title" class="text-xs font-mono font-medium text-heading truncate">
+                {{ exam.title }}
+              </p>
+            </div>
+
+            <div class="col-span-3 sm:col-span-3 min-w-0">
+              <p [title]="exam.diploma?.title || ''" class="text-xs font-mono text-subtext truncate">
+                {{ exam.diploma?.title || '—' }}
+              </p>
+            </div>
+
+            <div class="col-span-2 sm:col-span-2">
+              <span class="text-xs font-mono text-heading">{{ exam.questionsCount }}</span>
+            </div>
+
+            <div class="col-span-1 sm:col-span-2 flex justify-end relative">
+              <button
+                type="button"
+                (click)="toggleRowMenu($event, exam.id)"
+                class="w-8 h-8 bg-[#F3F4F6] hover:bg-[#E5E7EB] text-heading rounded-[2px] flex items-center justify-center cursor-pointer transition-colors"
+                [attr.aria-label]="exam.title"
+              >
+                <lucide-icon [img]="MoreHorizontal" [size]="15"></lucide-icon>
+              </button>
+
+              @if (activeRowMenuId() === exam.id) {
+                <div class="absolute end-0 top-full mt-1 w-44 bg-white border border-border rounded-[2px] shadow-lg py-1 z-30">
+                  <button
+                    type="button"
+                    (click)="viewExam(exam)"
+                    class="w-full flex items-center gap-2.5 px-3.5 py-2 text-start text-xs font-mono text-heading hover:bg-gray-50 cursor-pointer"
+                  >
+                    <lucide-icon [img]="Eye" [size]="14" class="text-[#10B981]"></lucide-icon>
+                    <span>{{ 'COMMON.VIEW' | t }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="editExam(exam)"
+                    [disabled]="!canModify(exam)"
+                    [title]="!canModify(exam) ? ('ADMIN.IMMUTABLE_TOOLTIP' | t) : ''"
+                    class="w-full flex items-center gap-2.5 px-3.5 py-2 text-start text-xs font-mono text-heading hover:bg-gray-50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <lucide-icon [img]="Pencil" [size]="14" class="text-primary"></lucide-icon>
+                    <span>{{ 'COMMON.EDIT' | t }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="openDeleteModal(exam)"
+                    [disabled]="!canModify(exam)"
+                    [title]="!canModify(exam) ? ('ADMIN.IMMUTABLE_TOOLTIP' | t) : ''"
+                    class="w-full flex items-center gap-2.5 px-3.5 py-2 text-start text-xs font-mono text-error hover:bg-red-50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    <lucide-icon [img]="Trash2" [size]="14"></lucide-icon>
+                    <span>{{ 'COMMON.DELETE' | t }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="addQuestions(exam)"
+                    class="w-full flex items-center gap-2.5 px-3.5 py-2 text-start text-xs font-mono text-heading hover:bg-gray-50 border-t border-border/60 cursor-pointer"
+                  >
+                    <lucide-icon [img]="HelpCircle" [size]="14" class="text-primary"></lucide-icon>
+                    <span>{{ 'ADMIN.ADD_QUESTIONS' | t }}</span>
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<app-confirm-modal
+  [open]="!!deleteTargetId()"
+  title="ADMIN.DELETE_EXAM_TITLE"
+  description="ADMIN.DELETE_EXAM_DESC"
+  [loading]="saving()"
+  [error]="error() ?? ''"
+  (closed)="closeDeleteModal()"
+  (confirmed)="confirmDelete()"
+></app-confirm-modal>

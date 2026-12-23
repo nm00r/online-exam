@@ -2,21 +2,21 @@
   <div class="bg-primary text-white h-[76px] px-6 flex items-center justify-between gap-4 rounded-[2px]">
     <div class="flex items-center gap-3">
       <lucide-icon [img]="GraduationCap" [size]="28" [strokeWidth]="1.75"></lucide-icon>
-      <h1 class="font-sans text-[26px] font-semibold leading-none">Diplomas</h1>
+      <h1 class="font-sans text-[26px] font-semibold leading-none">{{ 'DIPLOMAS.TITLE' | t }}</h1>
     </div>
 
     <form (submit)="onSearchSubmit($event)" class="hidden sm:flex items-center bg-white/15 border border-white/30 rounded-[2px] px-3 h-10 w-64">
-      <lucide-icon [img]="Search" [size]="15" class="text-white/80 mr-2 flex-shrink-0"></lucide-icon>
+      <lucide-icon [img]="Search" [size]="15" class="text-white/80 me-2 flex-shrink-0"></lucide-icon>
       <input
         type="text"
         [value]="searchQuery()"
         (input)="onSearchInput($event)"
-        placeholder="Search diplomas..."
-        aria-label="Search diplomas"
+        [placeholder]="'DIPLOMAS.SEARCH_PLACEHOLDER' | t"
+        [attr.aria-label]="'DIPLOMAS.SEARCH_PLACEHOLDER' | t"
         class="bg-transparent text-xs font-mono text-white placeholder-white/75 outline-none flex-1 min-w-0"
       />
       @if (searchQuery()) {
-        <button type="button" (click)="clearSearch()" aria-label="Clear search" class="text-white/80 hover:text-white ml-1 cursor-pointer">
+        <button type="button" (click)="clearSearch()" [attr.aria-label]="'COMMON.CLEAR' | t" class="text-white/80 hover:text-white ms-1 cursor-pointer">
           <lucide-icon [img]="X" [size]="14"></lucide-icon>
         </button>
       }
@@ -33,7 +33,7 @@
     </div>
   } @else if (diplomas().length === 0) {
     <div class="bg-panel-from border border-border p-12 text-center font-mono text-sm text-subtext rounded-[2px]">
-      No diplomas found.
+      {{ 'DIPLOMAS.EMPTY' | t }}
     </div>
   } @else {
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -74,11 +74,11 @@
           [disabled]="loading()"
           class="flex flex-col items-center gap-1 text-xs font-mono text-subtext hover:text-primary transition-colors cursor-pointer disabled:opacity-50"
         >
-          <span>{{ loading() ? 'Loading...' : 'Scroll to view more' }}</span>
+          <span>{{ (loading() ? 'COMMON.LOADING' : 'DIPLOMAS.SCROLL_MORE') | t }}</span>
           <lucide-icon [img]="ChevronDown" [size]="16"></lucide-icon>
         </button>
       } @else {
-        <span class="text-xs font-mono text-subtext">End of list</span>
+        <span class="text-xs font-mono text-subtext">{{ 'COMMON.END_OF_LIST' | t }}</span>
       }
     </div>
   }

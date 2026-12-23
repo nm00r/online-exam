@@ -1,8 +1,8 @@
-<h2 class="font-sans text-[30px] font-bold text-heading mb-6">Login</h2>
+<h2 class="font-sans text-[30px] font-bold text-heading mb-6">{{ 'AUTH.LOGIN_TITLE' | t }}</h2>
 
 <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="flex flex-col gap-4">
   <div>
-    <label for="username" class="field-label">Username</label>
+    <label for="username" class="field-label">{{ 'AUTH.USERNAME' | t }}</label>
     <input
       id="username"
       type="text"
@@ -12,24 +12,24 @@
       [class]="'input-field ' + (submitted() && username.invalid ? 'error' : '')"
     />
     @if (submitted() && username.errors?.['required']) {
-      <p class="field-error">Your username is required</p>
+      <p class="field-error">{{ 'VALIDATION.USERNAME_REQUIRED' | t }}</p>
     }
   </div>
 
   <div>
     <app-password-input
       formControlName="password"
-      label="Password"
+      [label]="'AUTH.PASSWORD' | t"
       inputId="password"
       placeholder="••••••••"
       autocomplete="current-password"
       [hasError]="submitted() && password.invalid"
-      errorMsg="Your password is required"
+      [errorMsg]="'VALIDATION.PASSWORD_REQUIRED' | t"
     ></app-password-input>
 
     <div class="flex justify-end mt-2">
       <a routerLink="/auth/forgot-password" class="text-[14px] leading-none font-medium text-primary font-mono hover:underline">
-        Forgot your password?
+        {{ 'AUTH.FORGOT_PASSWORD_LINK' | t }}
       </a>
     </div>
   </div>
@@ -37,11 +37,11 @@
   <app-alert [message]="error() ?? ''"></app-alert>
 
   <button type="submit" [disabled]="loading()" class="btn-primary disabled:opacity-60">
-    {{ loading() ? 'Logging in...' : 'Login' }}
+    {{ (loading() ? 'AUTH.LOGGING_IN' : 'AUTH.LOGIN_BTN') | t }}
   </button>
 
   <p class="text-center text-[14px] leading-none font-medium text-subtext font-mono">
-    Don't have an account?
-    <a routerLink="/auth/register" class="text-primary hover:underline ml-1">Create yours</a>
+    {{ 'AUTH.NO_ACCOUNT' | t }}
+    <a routerLink="/auth/register" class="text-primary hover:underline ms-1">{{ 'AUTH.CREATE_YOURS' | t }}</a>
   </p>
 </form>

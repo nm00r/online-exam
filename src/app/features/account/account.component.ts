@@ -12,6 +12,7 @@ import {
   UserCircle,
 } from 'lucide-angular';
 import { BreadcrumbService } from '../../core/services/breadcrumb.service';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { AuthActions } from '../auth/store/auth.actions';
 import { ChangeEmailModalComponent } from './components/change-email-modal/change-email-modal.component';
 import { ChangePasswordFormComponent } from './components/change-password-form/change-password-form.component';
@@ -25,6 +26,7 @@ import { accountFeature } from './store/account.reducer';
   standalone: true,
   imports: [
     LucideAngularModule,
+    TranslatePipe,
     ProfileFormComponent,
     ChangePasswordFormComponent,
     ChangeEmailModalComponent,
@@ -96,9 +98,9 @@ export class AccountComponent implements OnInit, OnDestroy {
 
   private updateBreadcrumb(tab: 'profile' | 'password'): void {
     if (tab === 'password') {
-      this.breadcrumb.items.set([{ label: 'Account' }, { label: 'Change Password' }]);
+      this.breadcrumb.items.set([{ label: 'NAV.ACCOUNT' }, { label: 'ACCOUNT.CHANGE_PASSWORD' }]);
     } else {
-      this.breadcrumb.items.set([{ label: 'Account' }]);
+      this.breadcrumb.items.set([{ label: 'NAV.ACCOUNT' }]);
     }
   }
 }

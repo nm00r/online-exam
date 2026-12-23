@@ -2,7 +2,7 @@
   <div class="flex items-stretch gap-3">
     <a
       routerLink="/diplomas"
-      aria-label="Back to diplomas"
+      [attr.aria-label]="'COMMON.BACK' | t"
       class="w-12 bg-white border border-primary text-primary hover:bg-[#EFF6FF] transition-colors flex items-center justify-center rounded-[2px] flex-shrink-0"
     >
       <lucide-icon [img]="ChevronLeft" [size]="20" [strokeWidth]="2"></lucide-icon>
@@ -17,17 +17,17 @@
       </div>
 
       <form (submit)="onSearchSubmit($event)" class="hidden sm:flex items-center bg-white/15 border border-white/30 rounded-[2px] px-3 h-10 w-60">
-        <lucide-icon [img]="Search" [size]="15" class="text-white/80 mr-2 flex-shrink-0"></lucide-icon>
+        <lucide-icon [img]="Search" [size]="15" class="text-white/80 me-2 flex-shrink-0"></lucide-icon>
         <input
           type="text"
           [value]="searchQuery()"
           (input)="onSearchInput($event)"
-          placeholder="Search exams..."
-          aria-label="Search exams"
+          [placeholder]="'EXAMS.SEARCH_PLACEHOLDER' | t"
+          [attr.aria-label]="'EXAMS.SEARCH_PLACEHOLDER' | t"
           class="bg-transparent text-xs font-mono text-white placeholder-white/75 outline-none flex-1 min-w-0"
         />
         @if (searchQuery()) {
-          <button type="button" (click)="clearSearch()" aria-label="Clear search" class="text-white/80 hover:text-white ml-1 cursor-pointer">
+          <button type="button" (click)="clearSearch()" [attr.aria-label]="'COMMON.CLEAR' | t" class="text-white/80 hover:text-white ms-1 cursor-pointer">
             <lucide-icon [img]="X" [size]="14"></lucide-icon>
           </button>
         }
@@ -45,7 +45,7 @@
     </div>
   } @else if (exams().length === 0) {
     <div class="bg-panel-from border border-border p-12 text-center font-mono text-sm text-subtext rounded-[2px]">
-      No exams found for this diploma.
+      {{ 'EXAMS.EMPTY' | t }}
     </div>
   } @else {
     <div class="flex flex-col gap-4">
@@ -70,11 +70,11 @@
               <div class="flex items-center gap-4 text-xs font-mono text-heading">
                 <span class="flex items-center gap-1.5">
                   <lucide-icon [img]="HelpCircle" [size]="14" class="text-subtext"></lucide-icon>
-                  {{ exam.questionsCount }} Questions
+                  {{ 'EXAMS.QUESTIONS_COUNT' | t:{ count: exam.questionsCount } }}
                 </span>
                 <span class="flex items-center gap-1.5">
                   <lucide-icon [img]="Clock" [size]="14" class="text-subtext"></lucide-icon>
-                  {{ exam.duration }} minutes
+                  {{ 'EXAMS.MINUTES' | t:{ count: exam.duration } }}
                 </span>
               </div>
             </div>
@@ -86,9 +86,9 @@
                   <button
                     type="button"
                     (click)="toggleExpand(exam.id)"
-                    class="text-heading font-semibold hover:text-primary ml-1 cursor-pointer"
+                    class="text-heading font-semibold hover:text-primary ms-1 cursor-pointer"
                   >
-                    See More
+                    {{ 'EXAMS.SEE_MORE' | t }}
                   </button>
                 } @else {
                   {{ exam.description }}
@@ -96,9 +96,9 @@
                     <button
                       type="button"
                       (click)="toggleExpand(exam.id)"
-                      class="text-heading font-semibold hover:text-primary ml-1 cursor-pointer"
+                      class="text-heading font-semibold hover:text-primary ms-1 cursor-pointer"
                     >
-                      See Less
+                      {{ 'EXAMS.SEE_LESS' | t }}
                     </button>
                   }
                 }
@@ -109,7 +109,7 @@
                 (click)="startExam(exam.id)"
                 class="bg-primary hover:bg-primary-dark text-white px-5 py-2.5 text-xs font-mono font-medium rounded-[2px] flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
               >
-                <span>START</span>
+                <span>{{ 'EXAMS.START' | t }}</span>
                 <lucide-icon [img]="ArrowRight" [size]="14"></lucide-icon>
               </button>
             </div>
@@ -126,10 +126,10 @@
           [disabled]="loading()"
           class="text-xs font-mono text-primary hover:underline cursor-pointer disabled:opacity-50"
         >
-          {{ loading() ? 'Loading...' : 'Load more exams' }}
+          {{ (loading() ? 'COMMON.LOADING' : 'EXAMS.LOAD_MORE') | t }}
         </button>
       } @else {
-        <span class="text-xs font-mono text-subtext">End of list</span>
+        <span class="text-xs font-mono text-subtext">{{ 'COMMON.END_OF_LIST' | t }}</span>
       }
     </div>
   }

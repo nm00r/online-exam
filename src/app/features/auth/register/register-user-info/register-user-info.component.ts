@@ -1,11 +1,12 @@
 import { Component, ElementRef, HostListener, OnInit, computed, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { LucideAngularModule, ChevronRight, ChevronsUpDown } from 'lucide-angular';
 import { allCountries, CountryData } from 'country-telephone-data';
+import { TranslationService } from '../../../../core/services/translation.service';
 import { StepperComponent } from '../../../../shared/components/stepper/stepper.component';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { AuthActions } from '../../store/auth.actions';
 import { authFeature } from '../../store/auth.reducer';
 
@@ -20,7 +21,7 @@ const EGYPT_DEFAULT: CountryData =
 @Component({
   selector: 'app-register-user-info',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, StepperComponent],
+  imports: [ReactiveFormsModule, RouterModule, LucideAngularModule, StepperComponent, TranslatePipe],
   templateUrl: './register-user-info.component.html',
 })
 export class RegisterUserInfoComponent implements OnInit {
@@ -28,6 +29,7 @@ export class RegisterUserInfoComponent implements OnInit {
   private readonly store = inject(Store);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef);
+  private readonly i18n = inject(TranslationService);
 
   readonly ChevronRight = ChevronRight;
   readonly ChevronsUpDown = ChevronsUpDown;
@@ -115,7 +117,7 @@ export class RegisterUserInfoComponent implements OnInit {
       if (this.selectedCountry().iso2 === 'eg') {
         formattedPhone = cleaned.startsWith('0') ? cleaned : `0${cleaned}`;
         if (!/^01[0125][0-9]{8}$/.test(formattedPhone)) {
-          this.phoneError.set('Please enter a valid Egyptian mobile number (e.g. 01551234567)');
+          this.phoneError.set(this.i18n.t('VALIDATION.EGYPT_PHONE_INVALID'));
           return;
         }
       } else {

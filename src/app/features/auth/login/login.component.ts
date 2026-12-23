@@ -1,17 +1,17 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { PasswordInputComponent } from '../../../shared/components/password-input/password-input.component';
 import { AlertComponent } from '../../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { AuthActions } from '../store/auth.actions';
 import { authFeature } from '../store/auth.reducer';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, PasswordInputComponent, AlertComponent],
+  imports: [ReactiveFormsModule, RouterModule, PasswordInputComponent, AlertComponent, TranslatePipe],
   templateUrl: './login.component.html',
 })
 export class LoginComponent implements OnInit {
