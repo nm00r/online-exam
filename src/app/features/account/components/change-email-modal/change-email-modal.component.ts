@@ -2,20 +2,23 @@ import { Component, OnDestroy, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
 import { ChevronRight, LucideAngularModule, X } from 'lucide-angular';
+import { TranslationService } from '../../../../core/services/translation.service';
 import { AlertComponent } from '../../../../shared/components/alert/alert.component';
 import { StepperComponent } from '../../../../shared/components/stepper/stepper.component';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { AccountActions } from '../../store/account.actions';
 import { accountFeature } from '../../store/account.reducer';
 
 @Component({
   selector: 'app-change-email-modal',
   standalone: true,
-  imports: [ReactiveFormsModule, LucideAngularModule, StepperComponent, AlertComponent],
+  imports: [ReactiveFormsModule, LucideAngularModule, StepperComponent, AlertComponent, TranslatePipe],
   templateUrl: './change-email-modal.component.html',
 })
 export class ChangeEmailModalComponent implements OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly store = inject(Store);
+  private readonly i18n = inject(TranslationService);
 
   readonly X = X;
   readonly ChevronRight = ChevronRight;
@@ -141,7 +144,7 @@ export class ChangeEmailModalComponent implements OnDestroy {
   onVerify(): void {
     const code = this.otp().join('');
     if (code.length < 6) {
-      this.otpError.set('Please enter all 6 digits');
+      this.otpError.set(this.i18n.t('VALIDATION.OTP_REQUIRED'));
       return;
     }
 

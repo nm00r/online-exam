@@ -1,0 +1,54 @@
+<section class="bg-white border border-border/80 rounded-[2px] overflow-hidden">
+  <div class="bg-primary text-white px-4 py-2.5 flex items-center justify-between">
+    <div class="flex items-center gap-2 text-xs font-mono font-medium">
+      <lucide-icon [img]="SlidersHorizontal" [size]="14"></lucide-icon>
+      <span>{{ 'ADMIN.SEARCH_FILTERS' | t }}</span>
+    </div>
+
+    <button
+      type="button"
+      (click)="toggle()"
+      class="flex items-center gap-1.5 text-xs font-mono text-white/90 hover:text-white cursor-pointer"
+    >
+      <lucide-icon [img]="expanded() ? Minimize2 : Maximize2" [size]="12"></lucide-icon>
+      <span>{{ (expanded() ? 'COMMON.HIDE' : 'COMMON.SHOW') | t }}</span>
+    </button>
+  </div>
+
+  @if (expanded()) {
+    <form (submit)="onSubmit($event)" class="p-4 flex flex-col gap-3">
+      <div class="relative">
+        <input
+          type="text"
+          [value]="search"
+          (input)="onSearchInput($event)"
+          [placeholder]="searchPlaceholder | t"
+          class="input-field !h-[40px] pe-10"
+        />
+        <lucide-icon
+          [img]="Search"
+          [size]="15"
+          class="absolute end-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none"
+        ></lucide-icon>
+      </div>
+
+      <ng-content></ng-content>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          (click)="clear.emit()"
+          class="px-4 py-2 bg-[#F3F4F6] hover:bg-[#E5E7EB] text-heading text-xs font-mono rounded-[2px] cursor-pointer transition-colors"
+        >
+          {{ 'COMMON.CLEAR' | t }}
+        </button>
+        <button
+          type="submit"
+          class="px-5 py-2 bg-[#E5E7EB] hover:bg-primary hover:text-white text-heading text-xs font-mono rounded-[2px] cursor-pointer transition-colors"
+        >
+          {{ 'COMMON.APPLY' | t }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

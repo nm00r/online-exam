@@ -1,10 +1,10 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { PasswordInputComponent } from '../../../shared/components/password-input/password-input.component';
 import { AlertComponent } from '../../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../../shared/pipes/translate.pipe';
 import { AuthActions } from '../store/auth.actions';
 import { authFeature } from '../store/auth.reducer';
 
@@ -17,7 +17,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, PasswordInputComponent, AlertComponent],
+  imports: [ReactiveFormsModule, RouterModule, PasswordInputComponent, AlertComponent, TranslatePipe],
   templateUrl: './reset-password.component.html',
 })
 export class ResetPasswordComponent implements OnInit {

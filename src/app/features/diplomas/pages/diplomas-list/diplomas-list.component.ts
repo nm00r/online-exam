@@ -11,13 +11,14 @@ import {
 } from 'lucide-angular';
 import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
 import { AlertComponent } from '../../../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { DiplomasActions } from '../../store/diplomas.actions';
 import { diplomasFeature } from '../../store/diplomas.reducer';
 
 @Component({
   selector: 'app-diplomas-list',
   standalone: true,
-  imports: [LucideAngularModule, AlertComponent],
+  imports: [LucideAngularModule, AlertComponent, TranslatePipe],
   templateUrl: './diplomas-list.component.html',
 })
 export class DiplomasListComponent implements OnInit {
@@ -40,7 +41,7 @@ export class DiplomasListComponent implements OnInit {
   readonly hasMore = computed(() => this.metadata().page < this.metadata().totalPages);
 
   ngOnInit(): void {
-    this.breadcrumb.items.set([{ label: 'Diplomas' }]);
+    this.breadcrumb.items.set([{ label: 'NAV.DIPLOMAS' }]);
     if (isPlatformBrowser(this.platformId)) {
       this.fetchPage(1, false);
     }

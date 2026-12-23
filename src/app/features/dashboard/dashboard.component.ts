@@ -15,8 +15,10 @@ import {
 import { Diploma } from '../../core/models/diploma.model';
 import { Exam } from '../../core/models/exam.model';
 import { Question } from '../../core/models/question.model';
+import { ActivatedRoute } from '@angular/router';
 import { BreadcrumbService } from '../../core/services/breadcrumb.service';
 import { AlertComponent } from '../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { DiplomasActions } from '../diplomas/store/diplomas.actions';
 import { diplomasFeature } from '../diplomas/store/diplomas.reducer';
 import { ExamsActions } from '../exams/store/exams.actions';
@@ -25,12 +27,13 @@ import { examsFeature } from '../exams/store/exams.reducer';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [NgClass, ReactiveFormsModule, LucideAngularModule, AlertComponent],
+  imports: [NgClass, ReactiveFormsModule, LucideAngularModule, AlertComponent, TranslatePipe],
   templateUrl: './dashboard.component.html',
 })
 export class DashboardComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly store = inject(Store);
+  private readonly route = inject(ActivatedRoute);
   private readonly breadcrumb = inject(BreadcrumbService);
   private readonly platformId = inject(PLATFORM_ID);
 
@@ -77,7 +80,11 @@ export class DashboardComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.breadcrumb.items.set([{ label: 'Dashboard' }]);
+    const initialTab = this.route.snapshot.data['tab'] as 'diplomas' | 'exams' | 'questions' | undefined;
+    if (initialTab) {
+      this.activeTab.set(initialTab);
+    }
+    this.breadcrumb.items.set([{ label: initialTab === 'exams' ? 'NAV.EXAMS' : 'NAV.DASHBOARD' }]);
     if (isPlatformBrowser(this.platformId)) {
       this.store.dispatch(DiplomasActions.loadDiplomas({ query: { page: 1, limit: 100 } }));
       this.store.dispatch(ExamsActions.loadExams({ query: { page: 1, limit: 100 } }));

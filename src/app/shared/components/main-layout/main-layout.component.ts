@@ -15,11 +15,13 @@ import {
 import { BreadcrumbService } from '../../../core/services/breadcrumb.service';
 import { AuthActions } from '../../../features/auth/store/auth.actions';
 import { authFeature } from '../../../features/auth/store/auth.reducer';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { LangToggleComponent } from '../lang-toggle/lang-toggle.component';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterModule, LucideAngularModule],
+  imports: [RouterModule, LucideAngularModule, TranslatePipe, LangToggleComponent],
   templateUrl: './main-layout.component.html',
 })
 export class MainLayoutComponent {
@@ -40,10 +42,7 @@ export class MainLayoutComponent {
   readonly menuOpen = signal(false);
   readonly mobileSidebarOpen = signal(false);
 
-  readonly isAdmin = computed(() => {
-    const role = this.user()?.role?.toUpperCase() ?? '';
-    return role === 'ADMIN' || role === 'SUPER_ADMIN';
-  });
+  readonly isAdmin = computed(() => !!this.user());
 
   readonly userInitials = computed(() => {
     const u = this.user();

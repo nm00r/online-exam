@@ -1,0 +1,175 @@
+<div class="p-6 lg:p-8 flex flex-col gap-5">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      @if (isEdit() && exam(); as currentExam) {
+        <h1 class="font-sans text-[22px] font-bold text-heading">
+          {{ currentExam.title }}
+        </h1>
+        @if (currentExam.diploma) {
+          <p class="text-xs font-mono text-subtext mt-1 flex items-center gap-1.5">
+            <span>{{ 'ADMIN.DIPLOMA' | t }}:</span>
+            <a
+              [routerLink]="['/dashboard/diplomas', currentExam.diplomaId]"
+              class="text-primary underline inline-flex items-center gap-1 hover:text-primary-dark"
+            >
+              <span>{{ currentExam.diploma.title }}</span>
+              <lucide-icon [img]="ExternalLink" [size]="11"></lucide-icon>
+            </a>
+          </p>
+        }
+      }
+    </div>
+
+    <div class="flex items-center gap-3 ms-auto">
+      <button
+        type="button"
+        (click)="cancel()"
+        class="px-4 py-2 bg-[#F3F4F6] hover:bg-[#E5E7EB] text-heading text-xs font-mono rounded-[2px] flex items-center gap-1.5 cursor-pointer transition-colors"
+      >
+        <lucide-icon [img]="X" [size]="14"></lucide-icon>
+        <span>{{ 'COMMON.CANCEL' | t }}</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="onSave()"
+        [disabled]="saving() || uploading()"
+        class="px-5 py-2 bg-[#10B981] hover:bg-[#059669] disabled:opacity-60 text-white text-xs font-mono font-medium rounded-[2px] flex items-center gap-1.5 cursor-pointer transition-colors"
+      >
+        <lucide-icon [img]="Save" [size]="14"></lucide-icon>
+        <span>{{ (saving() ? 'COMMON.SAVING' : 'COMMON.SAVE') | t }}</span>
+      </button>
+    </div>
+  </div>
+
+  <app-alert [message]="error() || uploadError()"></app-alert>
+
+  <section class="bg-white border border-border/80 rounded-[2px] overflow-hidden">
+    <div class="bg-primary text-white px-5 py-2.5 text-xs font-mono font-medium">
+      {{ 'ADMIN.EXAM_INFO' | t }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSave()" novalidate class="p-6 flex flex-col gap-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div>
+          <label for="exam-title" class="field-label !text-sm">{{ 'ADMIN.TITLE' | t }}</label>
+          <input
+            id="exam-title"
+            type="text"
+            formControlName="title"
+            [class]="'input-field ' + (submitted() && title.invalid ? 'error' : '')"
+          />
+          @if (submitted() && title.errors?.['required']) {
+            <p class="field-error">{{ 'VALIDATION.TITLE_REQUIRED' | t }}</p>
+          }
+        </div>
+
+        <div>
+          <label for="exam-diploma" class="field-label !text-sm">{{ 'ADMIN.DIPLOMA' | t }}</label>
+          <select
+            id="exam-diploma"
+            formControlName="diplomaId"
+            [class]="'input-field ' + (submitted() && diplomaId.invalid ? 'error' : '')"
+          >
+            <option value="">{{ 'ADMIN.SELECT_DIPLOMA' | t }}</option>
+            @for (d of diplomas(); track d.id) {
+              <option [value]="d.id">{{ d.title }}</option>
+            }
+          </select>
+          @if (submitted() && diplomaId.errors?.['required']) {
+            <p class="field-error">{{ 'VALIDATION.DIPLOMA_REQUIRED' | t }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        <div class="flex flex-col">
+          <label class="field-label !text-sm">{{ 'ADMIN.IMAGE' | t }}</label>
+          <app-image-upload
+            [value]="image.value"
+            [altText]="title.value || 'Exam'"
+            [hasError]="submitted() && image.invalid"
+            [compact]="true"
+            (valueChange)="onImageChange($event)"
+            (uploadingChange)="uploading.set($event)"
+            (uploadErrorChange)="uploadError.set($event)"
+          ></app-image-upload>
+          @if (submitted() && image.errors?.['required']) {
+            <p class="field-error">{{ 'VALIDATION.IMAGE_REQUIRED' | t }}</p>
+          }
+        </div>
+
+        <div class="flex flex-col">
+          <label for="exam-desc" class="field-label !text-sm">{{ 'ADMIN.DESCRIPTION' | t }}</label>
+          <textarea
+            id="exam-desc"
+            formControlName="description"
+            rows="4"
+            class="w-full flex-1 border border-border rounded-[2px] p-3 text-sm font-mono text-heading outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 transition-colors"
+            [class.border-error]="submitted() && description.invalid"
+          ></textarea>
+          @if (submitted() && description.errors?.['required']) {
+            <p class="field-error">{{ 'VALIDATION.DESCRIPTION_REQUIRED' | t }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div>
+          <label for="exam-duration" class="field-label !text-sm">{{ 'ADMIN.DURATION_MIN' | t }}</label>
+          <input
+            id="exam-duration"
+            type="number"
+            min="1"
+            formControlName="duration"
+            [class]="'input-field ' + (submitted() && duration.invalid ? 'error' : '')"
+          />
+          @if (submitted() && duration.invalid) {
+            <p class="field-error">{{ 'VALIDATION.DURATION_REQUIRED' | t }}</p>
+          }
+        </div>
+      </div>
+    </form>
+  </section>
+
+  @if (isEdit()) {
+    <section class="bg-white border border-border/80 rounded-[2px] overflow-hidden">
+      <div class="bg-primary text-white px-4 py-2.5 flex items-center justify-between">
+        <span class="text-xs font-mono font-medium">{{ 'ADMIN.EXAM_QUESTIONS' | t }}</span>
+
+        <button
+          type="button"
+          class="flex items-center gap-1.5 text-xs font-mono text-white/95 hover:text-white cursor-pointer"
+        >
+          <lucide-icon [img]="Plus" [size]="13"></lucide-icon>
+          <span>{{ 'ADMIN.ADD_QUESTIONS' | t }}</span>
+        </button>
+      </div>
+
+      <div class="bg-[#F3F4F6] border-b border-border/70 px-4 py-2 text-xs font-mono text-subtext">
+        {{ 'ADMIN.TITLE' | t }}
+      </div>
+
+      @if (questions().length === 0) {
+        <div class="p-8 text-center text-xs font-mono text-subtext">
+          {{ 'ADMIN.NO_EXAM_QUESTIONS' | t }}
+        </div>
+      } @else {
+        <div class="divide-y divide-border/60">
+          @for (q of questions(); track q.id) {
+            <div class="px-4 py-3 flex items-center justify-between gap-4 hover:bg-panel-from transition-colors">
+              <p class="text-xs font-mono text-heading truncate">{{ q.text }}</p>
+              <button
+                type="button"
+                class="w-7 h-7 bg-[#F3F4F6] hover:bg-[#E5E7EB] text-heading rounded-[2px] flex items-center justify-center flex-shrink-0 cursor-pointer"
+                [attr.aria-label]="q.text"
+              >
+                <lucide-icon [img]="MoreHorizontal" [size]="14"></lucide-icon>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

@@ -1,0 +1,85 @@
+<div class="p-6 lg:p-8 flex flex-col gap-5">
+  <app-alert [message]="error() ?? ''"></app-alert>
+
+  @if (loading() && !diploma()) {
+    <div class="bg-white border border-border/70 p-6 rounded-[2px] flex flex-col gap-4">
+      <div class="h-8 w-56 bg-panel-from animate-pulse rounded-[2px]"></div>
+      <div class="w-56 h-56 bg-panel-from animate-pulse rounded-[2px]"></div>
+      <div class="h-20 bg-panel-from animate-pulse rounded-[2px]"></div>
+    </div>
+  } @else {
+    @if (diploma(); as item) {
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <h1 class="font-sans text-[22px] font-bold text-heading">
+          {{ item.title }}
+        </h1>
+
+        <div class="flex items-center gap-2.5">
+          @if (item.immutable) {
+            <span class="px-3.5 py-2 bg-[#E5E7EB] text-subtext text-xs font-mono rounded-[2px] flex items-center gap-1.5">
+              <lucide-icon [img]="Ban" [size]="13"></lucide-icon>
+              <span>{{ 'COMMON.IMMUTABLE' | t }}</span>
+            </span>
+          }
+
+          <button
+            type="button"
+            (click)="edit()"
+            [disabled]="item.immutable"
+            class="px-4 py-2 bg-primary hover:bg-primary-dark disabled:opacity-50 text-white text-xs font-mono rounded-[2px] flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+          >
+            <lucide-icon [img]="Pencil" [size]="13"></lucide-icon>
+            <span>{{ 'COMMON.EDIT' | t }}</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="openDelete()"
+            [disabled]="item.immutable"
+            class="px-4 py-2 bg-error hover:bg-red-700 disabled:opacity-50 text-white text-xs font-mono rounded-[2px] flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors"
+          >
+            <lucide-icon [img]="Trash2" [size]="13"></lucide-icon>
+            <span>{{ 'COMMON.DELETE' | t }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white border border-border/80 p-6 rounded-[2px] flex flex-col gap-5">
+        <div>
+          <p class="text-xs font-mono text-subtext mb-2">{{ 'ADMIN.IMAGE' | t }}</p>
+          @if (item.image) {
+            <img
+              [src]="item.image"
+              [alt]="item.title"
+              class="w-56 h-56 object-cover rounded-[2px] border border-border/60"
+            />
+          } @else {
+            <div class="w-56 h-56 rounded-[2px] border border-border/60 bg-panel-from flex items-center justify-center text-primary">
+              <lucide-icon [img]="GraduationCap" [size]="42"></lucide-icon>
+            </div>
+          }
+        </div>
+
+        <div>
+          <p class="text-xs font-mono text-subtext mb-1">{{ 'ADMIN.TITLE' | t }}</p>
+          <p class="text-sm font-mono text-heading">{{ item.title }}</p>
+        </div>
+
+        <div>
+          <p class="text-xs font-mono text-subtext mb-1">{{ 'ADMIN.DESCRIPTION' | t }}</p>
+          <p class="text-sm font-mono text-heading leading-relaxed">{{ item.description }}</p>
+        </div>
+      </div>
+    }
+  }
+</div>
+
+<app-confirm-modal
+  [open]="deleteModalOpen()"
+  title="ADMIN.DELETE_DIPLOMA_TITLE"
+  description="ADMIN.DELETE_DIPLOMA_DESC"
+  [loading]="saving()"
+  [error]="error() ?? ''"
+  (closed)="closeDelete()"
+  (confirmed)="confirmDelete()"
+></app-confirm-modal>

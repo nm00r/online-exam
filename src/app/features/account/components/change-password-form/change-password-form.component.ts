@@ -1,8 +1,10 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
+import { TranslationService } from '../../../../core/services/translation.service';
 import { AlertComponent } from '../../../../shared/components/alert/alert.component';
 import { PasswordInputComponent } from '../../../../shared/components/password-input/password-input.component';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { AccountActions } from '../../store/account.actions';
 import { accountFeature } from '../../store/account.reducer';
 
@@ -15,12 +17,13 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 @Component({
   selector: 'app-change-password-form',
   standalone: true,
-  imports: [ReactiveFormsModule, PasswordInputComponent, AlertComponent],
+  imports: [ReactiveFormsModule, PasswordInputComponent, AlertComponent, TranslatePipe],
   templateUrl: './change-password-form.component.html',
 })
 export class ChangePasswordFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly store = inject(Store);
+  private readonly i18n = inject(TranslationService);
 
   readonly loading = this.store.selectSignal(accountFeature.selectChangingPassword);
   readonly error = this.store.selectSignal(accountFeature.selectPasswordError);
@@ -66,21 +69,21 @@ export class ChangePasswordFormComponent {
 
   get currentPasswordError(): string {
     if (!this.submitted()) return '';
-    if (this.currentPassword.errors?.['required']) return 'Current password is required';
+    if (this.currentPassword.errors?.['required']) return this.i18n.t('VALIDATION.CURRENT_PW_REQUIRED');
     return '';
   }
 
   get newPasswordError(): string {
     if (!this.submitted()) return '';
-    if (this.newPassword.errors?.['required']) return 'New password is required';
-    if (this.newPassword.errors?.['minlength']) return 'Must be at least 8 characters';
+    if (this.newPassword.errors?.['required']) return this.i18n.t('VALIDATION.NEW_PW_REQUIRED');
+    if (this.newPassword.errors?.['minlength']) return this.i18n.t('VALIDATION.MIN_8_CHARS');
     return '';
   }
 
   get confirmPasswordError(): string {
     if (!this.submitted()) return '';
-    if (this.confirmPassword.errors?.['required']) return 'Please confirm your password';
-    if (this.form.errors?.['mismatch']) return 'Passwords do not match';
+    if (this.confirmPassword.errors?.['required']) return this.i18n.t('VALIDATION.CONFIRM_PW_REQUIRED');
+    if (this.form.errors?.['mismatch']) return this.i18n.t('VALIDATION.PW_MISMATCH');
     return '';
   }
 

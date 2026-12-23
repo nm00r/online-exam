@@ -12,14 +12,16 @@ import {
   RotateCcw,
 } from 'lucide-angular';
 import { BreadcrumbService } from '../../../../core/services/breadcrumb.service';
+import { TranslationService } from '../../../../core/services/translation.service';
 import { AlertComponent } from '../../../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { ExamsActions } from '../../store/exams.actions';
 import { examsFeature } from '../../store/exams.reducer';
 
 @Component({
   selector: 'app-exam-quiz',
   standalone: true,
-  imports: [NgClass, LucideAngularModule, AlertComponent],
+  imports: [NgClass, LucideAngularModule, AlertComponent, TranslatePipe],
   templateUrl: './exam-quiz.component.html',
 })
 export class ExamQuizComponent implements OnInit, OnDestroy {
@@ -27,6 +29,7 @@ export class ExamQuizComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly breadcrumb = inject(BreadcrumbService);
+  private readonly i18n = inject(TranslationService);
   private readonly platformId = inject(PLATFORM_ID);
 
   readonly ChevronLeft = ChevronLeft;
@@ -82,7 +85,9 @@ export class ExamQuizComponent implements OnInit, OnDestroy {
   readonly quizHeaderTitle = computed(() => {
     const sub = this.submissionResult()?.submission;
     const title = sub?.exam?.title || sub?.examTitle || this.exam()?.title;
-    return title ? `${title} Questions` : 'Exam Questions';
+    return title
+      ? this.i18n.t('EXAMS.TITLE_QUESTIONS', { title })
+      : this.i18n.t('EXAMS.EXAM_QUESTIONS');
   });
 
   readonly quizSubTitle = computed(() => {
@@ -104,8 +109,8 @@ export class ExamQuizComponent implements OnInit, OnDestroy {
 
     if (submissionId) {
       this.breadcrumb.items.set([
-        { label: 'Account Settings', route: '/account' },
-        { label: 'Results' },
+        { label: 'NAV.ACCOUNT_SETTINGS', route: '/account' },
+        { label: 'EXAMS.RESULTS' },
       ]);
       const existing = this.submissionResult();
       if (!existing || existing.submission.id !== submissionId) {
@@ -137,13 +142,13 @@ export class ExamQuizComponent implements OnInit, OnDestroy {
             result?.submission?.exam?.title || result?.submission?.examTitle || loadedExam.title;
           if (loadedExam.diploma?.title) {
             this.breadcrumb.items.set([
-              { label: 'Diplomas', route: '/diplomas' },
+              { label: 'NAV.DIPLOMAS', route: '/diplomas' },
               { label: loadedExam.diploma.title, route: `/diplomas/${loadedExam.diplomaId}/exams` },
               { label: examTitle },
             ]);
           } else {
             this.breadcrumb.items.set([
-              { label: 'Diplomas', route: '/diplomas' },
+              { label: 'NAV.DIPLOMAS', route: '/diplomas' },
               { label: examTitle },
             ]);
           }

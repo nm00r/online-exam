@@ -1,17 +1,18 @@
 import { AfterViewInit, Component, ElementRef, Inject, OnInit, PLATFORM_ID, ViewChild, inject, signal } from '@angular/core';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { LucideAngularModule, ChevronRight } from 'lucide-angular';
 import { AlertComponent } from '../../../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { AuthActions } from '../../store/auth.actions';
 import { authFeature } from '../../store/auth.reducer';
 
 @Component({
   selector: 'app-register-email',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, LucideAngularModule, AlertComponent],
+  imports: [ReactiveFormsModule, RouterModule, LucideAngularModule, AlertComponent, TranslatePipe],
   templateUrl: './register-email.component.html',
 })
 export class RegisterEmailComponent implements OnInit, AfterViewInit {

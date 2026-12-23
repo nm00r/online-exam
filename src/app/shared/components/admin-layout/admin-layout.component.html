@@ -1,0 +1,183 @@
+<div class="min-h-screen w-full flex flex-col lg:flex-row bg-white">
+  <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-[#1E293B] text-white border-b border-white/10">
+    <a routerLink="/dashboard/diplomas" class="flex items-center gap-2">
+      <div class="w-7 h-7 rounded-[4px] bg-primary text-white flex items-center justify-center">
+        <lucide-icon [img]="FolderCode" [size]="16" [strokeWidth]="2"></lucide-icon>
+      </div>
+      <span class="font-semibold text-base font-mono">{{ 'COMMON.APP_NAME' | t }}</span>
+    </a>
+    <div class="flex items-center gap-2">
+      <app-lang-toggle variant="dark"></app-lang-toggle>
+      <button
+        type="button"
+        (click)="toggleMobileSidebar()"
+        class="p-2 text-white hover:text-white/80 cursor-pointer"
+        [attr.aria-label]="'NAV.TOGGLE_MENU' | t"
+      >
+        <lucide-icon [img]="mobileSidebarOpen() ? X : Menu" [size]="20"></lucide-icon>
+      </button>
+    </div>
+  </header>
+
+  <aside
+    class="lg:w-[270px] lg:min-h-screen bg-[#1E293B] text-white flex flex-col justify-between p-6 flex-shrink-0"
+    [class.hidden]="!mobileSidebarOpen()"
+    [class.lg:flex]="true"
+  >
+    <div>
+      <div class="flex items-start justify-between gap-2 mb-8">
+        <a routerLink="/dashboard/diplomas" (click)="closeMobileSidebar()" class="block">
+          <div class="text-[24px] font-extrabold tracking-[0.06em] text-white leading-none mb-2 font-sans">
+            ELEVATE
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-[4px] bg-white/15 border border-white/25 text-white flex items-center justify-center">
+              <lucide-icon [img]="FolderCode" [size]="15" [strokeWidth]="2"></lucide-icon>
+            </div>
+            <span class="text-white/90 font-semibold text-[15px] leading-none font-mono">{{ 'COMMON.APP_NAME' | t }}</span>
+          </div>
+        </a>
+
+        <div class="hidden lg:block">
+          <app-lang-toggle variant="dark"></app-lang-toggle>
+        </div>
+      </div>
+
+      <nav class="flex flex-col gap-1.5" aria-label="Admin navigation">
+        <a
+          routerLink="/dashboard/diplomas"
+          (click)="closeMobileSidebar()"
+          routerLinkActive="!bg-white/10 !border-white/40 !text-white"
+          [routerLinkActiveOptions]="{ exact: false }"
+          class="flex items-center gap-3 px-4 py-3 rounded-[2px] border border-transparent text-sm font-mono text-white/75 hover:text-white hover:bg-white/5 transition-colors"
+        >
+          <lucide-icon [img]="GraduationCap" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+          <span>{{ 'NAV.DIPLOMAS' | t }}</span>
+        </a>
+
+        <a
+          routerLink="/dashboard/exams"
+          (click)="closeMobileSidebar()"
+          routerLinkActive="!bg-white/10 !border-white/40 !text-white"
+          class="flex items-center gap-3 px-4 py-3 rounded-[2px] border border-transparent text-sm font-mono text-white/75 hover:text-white hover:bg-white/5 transition-colors"
+        >
+          <lucide-icon [img]="BookOpenCheck" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+          <span>{{ 'NAV.EXAMS' | t }}</span>
+        </a>
+
+        <a
+          routerLink="/account"
+          (click)="closeMobileSidebar()"
+          class="flex items-center gap-3 px-4 py-3 rounded-[2px] border border-transparent text-sm font-mono text-white/75 hover:text-white hover:bg-white/5 transition-colors"
+        >
+          <lucide-icon [img]="UserIcon" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+          <span>{{ 'NAV.ACCOUNT_SETTINGS' | t }}</span>
+        </a>
+
+        <a
+          routerLink="/dashboard/audit-log"
+          (click)="closeMobileSidebar()"
+          routerLinkActive="!bg-white/10 !border-white/40 !text-white"
+          class="flex items-center gap-3 px-4 py-3 rounded-[2px] border border-transparent text-sm font-mono text-white/75 hover:text-white hover:bg-white/5 transition-colors"
+        >
+          <lucide-icon [img]="ClipboardList" [size]="18" [strokeWidth]="1.75"></lucide-icon>
+          <span>{{ 'NAV.AUDIT_LOG' | t }}</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="relative pt-6 mt-6 border-t border-white/10">
+      @if (menuOpen()) {
+        <div (click)="closeUserMenu()" class="fixed inset-0 z-20"></div>
+        <div
+          class="absolute start-0 end-0 bottom-full mb-2 bg-white border border-border rounded-[2px] shadow-lg overflow-hidden z-30 text-heading"
+        >
+          <button
+            type="button"
+            (click)="goToAccount()"
+            class="w-full flex items-center gap-3 px-4 py-3 text-start text-sm font-mono text-heading hover:bg-panel-from transition-colors cursor-pointer"
+          >
+            <lucide-icon [img]="UserIcon" [size]="16" class="text-subtext"></lucide-icon>
+            <span>{{ 'NAV.ACCOUNT' | t }}</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="goToUserView()"
+            class="w-full flex items-center gap-3 px-4 py-3 text-start text-sm font-mono text-heading hover:bg-panel-from border-t border-border/60 transition-colors cursor-pointer"
+          >
+            <lucide-icon [img]="GraduationCap" [size]="16" class="text-subtext"></lucide-icon>
+            <span>{{ 'NAV.DIPLOMAS' | t }}</span>
+          </button>
+
+          <button
+            type="button"
+            (click)="logout()"
+            class="w-full flex items-center gap-3 px-4 py-3 text-start text-sm font-mono text-error hover:bg-red-50 border-t border-border/60 transition-colors cursor-pointer"
+          >
+            <lucide-icon [img]="LogOut" [size]="16"></lucide-icon>
+            <span>{{ 'NAV.LOGOUT' | t }}</span>
+          </button>
+        </div>
+      }
+
+      <div class="flex items-center gap-3">
+        @if (user()?.profilePhoto) {
+          <img
+            [src]="user()!.profilePhoto"
+            [alt]="user()!.firstName"
+            class="w-10 h-10 rounded-[2px] border border-white/30 object-cover flex-shrink-0"
+          />
+        } @else {
+          <div class="w-10 h-10 rounded-[2px] border border-white/30 bg-white/10 text-white font-mono font-semibold text-sm flex items-center justify-center flex-shrink-0">
+            {{ userInitials() }}
+          </div>
+        }
+
+        <div class="min-w-0 flex-1">
+          <p class="text-white font-semibold text-sm font-mono truncate">
+            {{ user()?.firstName || user()?.username || ('COMMON.USER' | t) }}
+          </p>
+          <p class="text-white/60 text-xs font-mono truncate">
+            {{ user()?.email || '' }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          (click)="toggleUserMenu()"
+          class="p-1.5 text-white/70 hover:text-white rounded-[2px] hover:bg-white/10 cursor-pointer flex-shrink-0"
+          [attr.aria-label]="'NAV.USER_MENU' | t"
+        >
+          <lucide-icon [img]="MoreVertical" [size]="16"></lucide-icon>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="flex-1 min-w-0 flex flex-col bg-white">
+    <nav
+      aria-label="Breadcrumb"
+      class="px-6 lg:px-8 py-3.5 border-b border-border/60 text-xs font-mono text-subtext flex items-center gap-2 flex-wrap"
+    >
+      @for (item of breadcrumbService.items(); track item.label; let last = $last) {
+        @if (item.route && !last) {
+          <a [routerLink]="item.route" class="hover:text-primary transition-colors">
+            {{ item.label | t }}
+          </a>
+        } @else {
+          <span [class]="last ? 'text-primary font-medium' : ''">
+            {{ item.label | t }}
+          </span>
+        }
+        @if (!last) {
+          <span class="text-subtext/70">/</span>
+        }
+      }
+    </nav>
+
+    <main class="flex-1 bg-[#FAFAFA]/60">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

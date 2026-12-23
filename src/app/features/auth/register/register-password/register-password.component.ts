@@ -1,11 +1,11 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { PasswordInputComponent } from '../../../../shared/components/password-input/password-input.component';
 import { StepperComponent } from '../../../../shared/components/stepper/stepper.component';
 import { AlertComponent } from '../../../../shared/components/alert/alert.component';
+import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
 import { AuthActions } from '../../store/auth.actions';
 import { authFeature } from '../../store/auth.reducer';
 
@@ -18,7 +18,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 @Component({
   selector: 'app-register-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, PasswordInputComponent, StepperComponent, AlertComponent],
+  imports: [ReactiveFormsModule, RouterModule, PasswordInputComponent, StepperComponent, AlertComponent, TranslatePipe],
   templateUrl: './register-password.component.html',
 })
 export class RegisterPasswordComponent implements OnInit {
